@@ -62,6 +62,7 @@ let SpeechRecognitionAPI = null;
 let advanceTimer = null;
 let microphoneReady = false;
 let checkingMicrophone = false;
+let startingRecognition = false;
 let pendingTranscript = "";
 let pendingTranscripts = [];
 let recognitionErrorOccurred = false;
@@ -252,20 +253,37 @@ function hearWord() {
   speak(current.word, { rate: 0.72, onEnd: () => setStatus("Now you try!") });
 }
 
-function startListening() {
-  if (!SpeechRecognitionAPI || recognizing || advanceTimer || elements.mic.disabled) return;
+async function startListening() {
+  if (!SpeechRecognitionAPI || recognizing || startingRecognition || advanceTimer || elements.mic.disabled) return;
+  startingRecognition = true;
+  elements.mic.disabled = true;
+  elements.micLabel.textContent = "Checking microphone…";
+  setStatus("Checking the microphone, then listening…");
   let activeRecognition;
   try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach(track => track.stop());
+
     activeRecognition = new SpeechRecognitionAPI();
     recognition = activeRecognition;
     configureRecognition(activeRecognition);
     window.speechSynthesis?.cancel();
     activeRecognition.start();
   } catch (error) {
-    console.warn("Could not start voice recognition.", error);
+    console.warn("Could not start voice recognition.", error.name, error.message);
     if (activeRecognition) disposeRecognition(activeRecognition);
     elements.manual.classList.add("is-visible");
-    setStatus("I couldn’t start the microphone. Check its permission, or type your answer.");
+    const message = error.name === "NotAllowedError" || error.name === "PermissionDeniedError"
+      ? "Chrome blocked microphone access. Allow it in this site’s settings, then try again."
+      : microphoneErrorMessage(error);
+    setStatus(message);
+    speak(message, { rate: 0.9 });
+  } finally {
+    startingRecognition = false;
+    if (!activeRecognition) {
+      elements.mic.disabled = progress.completed.length + progress.skipped.length >= words.length || !SpeechRecognitionAPI || !microphoneReady;
+      if (!elements.mic.disabled) elements.micLabel.textContent = "Tap to read aloud";
+    }
   }
 }
 
@@ -279,7 +297,8 @@ function disposeRecognition(activeRecognition) {
   recognition = null;
   recognizing = false;
   elements.mic.classList.remove("is-listening");
-  if (microphoneReady && SpeechRecognitionAPI) elements.micLabel.textContent = "Tap to read aloud";
+  elements.mic.disabled = progress.completed.length + progress.skipped.length >= words.length || !SpeechRecognitionAPI || !microphoneReady || Boolean(advanceTimer);
+  if (!elements.mic.disabled) elements.micLabel.textContent = "Tap to read aloud";
 }
 
 function microphoneErrorMessage(error) {
@@ -380,9 +399,11 @@ function setupRecognition() {
 function configureRecognition(activeRecognition) {
   activeRecognition.lang = "en-US";
   activeRecognition.interimResults = true;
-  activeRecognition.maxAlternatives = 3;
+  activeRecognition.maxAlternatives = 1;
+  activeRecognition.continuous = false;
   activeRecognition.onstart = () => {
     recognizing = true;
+    elements.mic.disabled = true;
     pendingTranscript = "";
     pendingTranscripts = [];
     recognitionErrorOccurred = false;
@@ -408,10 +429,11 @@ function configureRecognition(activeRecognition) {
       "network": "The browser’s voice service couldn’t connect. Check your internet, or type your answer."
     };
     recognitionErrorOccurred = true;
+    console.warn("Speech recognition error.", event.error);
     elements.manual.classList.add("is-visible");
-    const message = messages[event.error] || "I couldn’t hear that. Try again or type your answer.";
+    const message = messages[event.error] || `Speech recognition stopped (${event.error}). Try again or type your answer.`;
     if (event.error === "no-speech") {
-      handleUnrecognizedInput("I didn’t hear you.");
+      handleUnrecognizedInput("Chrome ended listening without returning a transcript.");
     } else {
       setStatus(message);
       speak(message, { rate: 0.9 });
