@@ -116,7 +116,7 @@ function cleanAnswer(answer) {
 }
 
 function checkAnswer(answer) {
-  if (!answer || elements.mic.disabled || advanceTimer) return;
+  if (!answer || progress.completed.length >= words.length || advanceTimer) return;
   const current = getCurrentWord();
   if (cleanAnswer(answer) === current.word.toLocaleLowerCase()) {
     celebrate();
@@ -168,7 +168,8 @@ function startListening() {
     recognition.start();
   } catch (error) {
     console.warn("Could not start voice recognition.", error);
-    setStatus("Tap the microphone again, or type your answer below.");
+    elements.manual.classList.add("is-visible");
+    setStatus("I couldn’t start the microphone. Check its permission, or type your answer.");
   }
 }
 
@@ -187,9 +188,14 @@ function celebrate() {
 
 function setupRecognition() {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!window.isSecureContext) {
+    elements.manual.classList.add("is-visible");
+    setStatus("Voice reading needs a secure connection. Open this app on localhost or HTTPS, or type your answer.");
+    return;
+  }
   if (!SpeechRecognition) {
     elements.manual.classList.add("is-visible");
-    setStatus("Voice reading isn’t available in this browser. Type your answer instead!");
+    setStatus("Voice reading isn’t supported by this browser. Try Chrome, or type your answer instead.");
     return;
   }
 
@@ -211,9 +217,10 @@ function setupRecognition() {
   recognition.onerror = event => {
     const messages = {
       "not-allowed": "Microphone access is off. Check your browser settings, or type your answer.",
+      "service-not-allowed": "Voice listening is blocked by the browser. Check its permissions, or type your answer.",
       "no-speech": "I didn’t hear you. Try again when you’re ready!",
       "audio-capture": "I can’t find a microphone. You can type your answer instead.",
-      "network": "Voice listening needs an internet connection. Try typing your answer."
+      "network": "The browser’s voice service couldn’t connect. Check your internet, or type your answer."
     };
     elements.manual.classList.add("is-visible");
     setStatus(messages[event.error] || "I couldn’t hear that. Try again or type your answer.");
