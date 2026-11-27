@@ -84,6 +84,18 @@
           </div>
         </div>
 
+        <details class="speech-debug" open>
+          <summary>Speech debug log</summary>
+          <div class="debug-toolbar">
+            <span>Transcript and browser events stay on this device.</span>
+            <div>
+              <button id="copy-debug-log" type="button">Copy</button>
+              <button id="clear-debug-log" type="button">Clear</button>
+            </div>
+          </div>
+          <pre id="debug-log" role="log" aria-live="off">No listens yet. Tap the microphone to record diagnostic details.</pre>
+        </details>
+
         <div class="bottom-row">
           <span class="word-count" id="word-count">Word 1</span>
           <button class="reset-button" id="reset-progress" type="button" title="Start your progress over">Start over</button>

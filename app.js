@@ -43,6 +43,9 @@ const elements = {
   reset: document.querySelector("#reset-progress"),
   celebration: document.querySelector("#celebration"),
   manual: document.querySelector("#manual-answer"),
+  debugLog: document.querySelector("#debug-log"),
+  clearDebugLog: document.querySelector("#clear-debug-log"),
+  copyDebugLog: document.querySelector("#copy-debug-log"),
   gate: document.querySelector("#microphone-gate"),
   lesson: document.querySelector("#lesson"),
   checkMicrophone: document.querySelector("#check-microphone"),
@@ -66,6 +69,28 @@ let startingRecognition = false;
 let pendingTranscript = "";
 let pendingTranscripts = [];
 let recognitionErrorOccurred = false;
+let listenNumber = 0;
+const debugEntries = [];
+
+function logDebug(message, data) {
+  const timestamp = new Date().toLocaleTimeString();
+  const details = data === undefined ? "" : ` ${JSON.stringify(data)}`;
+  debugEntries.push(`[${timestamp}] ${message}${details}`);
+  if (debugEntries.length > 100) debugEntries.shift();
+  elements.debugLog.textContent = debugEntries.join("\n");
+  elements.debugLog.scrollTop = elements.debugLog.scrollHeight;
+}
+
+function getRecognitionResults(event) {
+  return Array.from(event.results || []).map((result, index) => ({
+    index,
+    isFinal: result.isFinal,
+    alternatives: Array.from(result).map(alternative => ({
+      transcript: alternative.transcript,
+      confidence: alternative.confidence
+    }))
+  }));
+}
 
 function loadProgress() {
   try {
@@ -255,22 +280,40 @@ function hearWord() {
 
 async function startListening() {
   if (!SpeechRecognitionAPI || recognizing || startingRecognition || advanceTimer || elements.mic.disabled) return;
+  const currentListen = ++listenNumber;
   startingRecognition = true;
   elements.mic.disabled = true;
   elements.micLabel.textContent = "Checking microphone…";
   setStatus("Checking the microphone, then listening…");
+  logDebug(`Listen #${currentListen}: microphone request started.`);
   let activeRecognition;
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const audioTracks = stream.getAudioTracks();
+    logDebug(`Listen #${currentListen}: microphone access granted.`, {
+      audioTracks: audioTracks.length,
+      tracks: audioTracks.map(track => ({ readyState: track.readyState, settings: track.getSettings?.() }))
+    });
     stream.getTracks().forEach(track => track.stop());
+    logDebug(`Listen #${currentListen}: temporary microphone stream stopped.`);
 
     activeRecognition = new SpeechRecognitionAPI();
     recognition = activeRecognition;
     configureRecognition(activeRecognition);
     window.speechSynthesis?.cancel();
+    logDebug(`Listen #${currentListen}: recognition.start() called.`, {
+      lang: activeRecognition.lang,
+      interimResults: activeRecognition.interimResults,
+      maxAlternatives: activeRecognition.maxAlternatives,
+      continuous: activeRecognition.continuous
+    });
     activeRecognition.start();
   } catch (error) {
     console.warn("Could not start voice recognition.", error.name, error.message);
+    logDebug(`Listen #${currentListen}: microphone/recognition start failed.`, {
+      name: error.name,
+      message: error.message
+    });
     if (activeRecognition) disposeRecognition(activeRecognition);
     elements.manual.classList.add("is-visible");
     const message = error.name === "NotAllowedError" || error.name === "PermissionDeniedError"
@@ -397,12 +440,14 @@ function setupRecognition() {
 }
 
 function configureRecognition(activeRecognition) {
+  const currentListen = listenNumber;
   activeRecognition.lang = "en-US";
   activeRecognition.interimResults = true;
   activeRecognition.maxAlternatives = 1;
   activeRecognition.continuous = false;
   activeRecognition.onstart = () => {
     recognizing = true;
+    logDebug(`Listen #${currentListen}: onstart received.`);
     elements.mic.disabled = true;
     pendingTranscript = "";
     pendingTranscripts = [];
@@ -418,6 +463,10 @@ function configureRecognition(activeRecognition) {
     if (results.length === 1) {
       pendingTranscripts.push(...Array.from(results[0], alternative => alternative.transcript));
     }
+    logDebug(`Listen #${currentListen}: onresult received.`, {
+      resultIndex: event.resultIndex,
+      results: getRecognitionResults(event)
+    });
     if (pendingTranscript) setStatus(`I heard “${pendingTranscript}”.`);
   };
   activeRecognition.onerror = event => {
@@ -430,6 +479,10 @@ function configureRecognition(activeRecognition) {
     };
     recognitionErrorOccurred = true;
     console.warn("Speech recognition error.", event.error);
+    logDebug(`Listen #${currentListen}: onerror received.`, {
+      error: event.error,
+      message: event.message || ""
+    });
     elements.manual.classList.add("is-visible");
     const message = messages[event.error] || `Speech recognition stopped (${event.error}). Try again or type your answer.`;
     if (event.error === "no-speech") {
@@ -441,6 +494,9 @@ function configureRecognition(activeRecognition) {
   };
   activeRecognition.onnomatch = event => {
     recognitionErrorOccurred = true;
+    logDebug(`Listen #${currentListen}: onnomatch received.`, {
+      results: getRecognitionResults(event)
+    });
     elements.manual.classList.add("is-visible");
     const transcript = Array.from(event.results || [])
       .map(result => result[0]?.transcript || "")
@@ -451,6 +507,10 @@ function configureRecognition(activeRecognition) {
   };
   activeRecognition.onend = () => {
     if (recognition !== activeRecognition) return;
+    logDebug(`Listen #${currentListen}: onend received.`, {
+      transcript: pendingTranscript,
+      recognitionErrorOccurred
+    });
     if (pendingTranscript) {
       const currentWord = getCurrentWord().word.toLocaleLowerCase();
       const answer = pendingTranscripts.find(transcript => matchesWord(transcript, currentWord)) || pendingTranscript;
@@ -490,6 +550,19 @@ async function startApp() {
 elements.checkMicrophone.addEventListener("click", checkMicrophone);
 elements.continueWithoutMicrophone.addEventListener("click", () => beginLesson(false));
 elements.mic.addEventListener("click", startListening);
+elements.clearDebugLog.addEventListener("click", () => {
+  debugEntries.length = 0;
+  elements.debugLog.textContent = "Log cleared.";
+});
+elements.copyDebugLog.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(debugEntries.join("\n"));
+    setStatus("Speech debug log copied.");
+  } catch (error) {
+    console.warn("Could not copy speech debug log.", error);
+    setStatus("Could not copy the log. Select and copy the text in the debug panel.");
+  }
+});
 elements.hear.addEventListener("click", hearWord);
 elements.submit.addEventListener("click", () => {
   checkAnswer(elements.input.value);
