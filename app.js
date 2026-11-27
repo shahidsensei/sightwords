@@ -76,6 +76,14 @@ function currentLevelWords(level) {
   return words.filter(item => item.level === level);
 }
 
+function shuffle(items) {
+  for (let index = items.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [items[index], items[swapIndex]] = [items[swapIndex], items[index]];
+  }
+  return items;
+}
+
 function render() {
   if (!words.length) return;
   const current = getCurrentWord();
@@ -328,7 +336,9 @@ async function startApp() {
     if (!response.ok) throw new Error(`Could not load words (${response.status}).`);
     levels = await response.json();
     if (!Array.isArray(levels) || !levels.length) throw new Error("The word list is empty.");
-    words = levels.flatMap(level => level.words.map(word => ({ word, level: level.level, title: level.title })));
+    words = levels
+      .filter(level => level.level >= 2)
+      .flatMap(level => shuffle([...level.words]).map(word => ({ word, level: level.level, title: level.title })));
     if (!words.length) throw new Error("The word list does not contain any words.");
     progress.completed = progress.completed.filter(word => words.some(item => item.word === word));
     setupRecognition();
