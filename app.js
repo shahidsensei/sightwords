@@ -154,13 +154,24 @@ function speak(text, { rate = 0.82, onEnd } = {}) {
 }
 
 function cleanAnswer(answer) {
-  return answer.toLocaleLowerCase().trim().replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "");
+  return answer.toLocaleLowerCase().replace(/[^\p{L}]/gu, "");
 }
 
 function matchesWord(answer, word) {
   const heard = cleanAnswer(answer);
   const expected = cleanAnswer(word);
-  return heard === expected || homophoneGroups.some(group => group.includes(heard) && group.includes(expected));
+  const homophones = homophoneGroups.find(group => group.includes(expected)) || [expected];
+  if (heard === expected || homophones.includes(heard)) return true;
+
+  const heardWords = answer.toLocaleLowerCase().match(/\p{L}+/gu) || [];
+  for (let start = 0; start < heardWords.length; start += 1) {
+    let joined = "";
+    for (let end = start; end < Math.min(start + 3, heardWords.length); end += 1) {
+      joined += cleanAnswer(heardWords[end]);
+      if (joined === expected || homophones.includes(joined)) return true;
+    }
+  }
+  return false;
 }
 
 function checkAnswer(answer) {
