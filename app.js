@@ -183,8 +183,9 @@ function checkAnswer(answer) {
     progress.streak += 1;
     saveProgress();
     const message = praiseMessages[Math.floor(Math.random() * praiseMessages.length)];
-    setStatus(message);
-    speak(message, { rate: 1 });
+    const feedback = `I heard “${answer}”. ${message}`;
+    setStatus(feedback);
+    speak(feedback, { rate: 1 });
     scheduleNextWord(1700);
     return;
   }
@@ -193,7 +194,7 @@ function checkAnswer(answer) {
   progress.streak = 0;
   saveProgress();
   if (attempts >= 3) {
-    skipCurrentWord();
+    skipCurrentWord(answer);
   } else {
     setStatus(`I heard “${answer}”. ${attempts === 1 ? "Good try! Listen to the word, then try again." : "You’re getting closer! Listen one more time."}`);
     speak(`Listen carefully. ${current.word}.`, { rate: attempts === 1 ? 0.68 : 0.76 });
@@ -218,27 +219,31 @@ function scheduleNextWord(delay = 1700) {
   }, delay);
 }
 
-function skipCurrentWord() {
+function skipCurrentWord(heardAnswer = "") {
   const current = getCurrentWord();
   if (!progress.skipped.includes(current.word)) progress.skipped.push(current.word);
   progress.streak = 0;
   saveProgress();
-  setStatus(`The word was “${current.word}”. Let’s try the next one!`);
-  speak(`The word was ${current.word}. Let’s try the next one.`, { rate: 0.9 });
+  const heard = heardAnswer ? `I heard “${heardAnswer}”. ` : "I heard no words. ";
+  const feedback = `${heard}The word was “${current.word}”. Let’s try the next one!`;
+  setStatus(feedback);
+  speak(feedback, { rate: 0.9 });
   scheduleNextWord(2200);
 }
 
-function handleUnrecognizedInput(message) {
+function handleUnrecognizedInput(message, heardAnswer = "") {
   attempts += 1;
   progress.streak = 0;
   saveProgress();
   renderStats();
   if (attempts >= 3) {
-    skipCurrentWord();
+    skipCurrentWord(heardAnswer);
     return;
   }
-  setStatus(`${message} Try again (${attempts} of 3).`);
-  speak(message, { rate: 0.9 });
+  const heard = heardAnswer ? `I heard “${heardAnswer}”. ` : "I heard no words. ";
+  const feedback = `${heard}${message} Try again (${attempts} of 3).`;
+  setStatus(feedback);
+  speak(feedback, { rate: 0.9 });
 }
 
 function hearWord() {
@@ -412,10 +417,15 @@ function configureRecognition(activeRecognition) {
       speak(message, { rate: 0.9 });
     }
   };
-  activeRecognition.onnomatch = () => {
+  activeRecognition.onnomatch = event => {
     recognitionErrorOccurred = true;
     elements.manual.classList.add("is-visible");
-    handleUnrecognizedInput("I couldn’t make out that word.");
+    const transcript = Array.from(event.results || [])
+      .map(result => result[0]?.transcript || "")
+      .filter(Boolean)
+      .join(" ")
+      .trim();
+    handleUnrecognizedInput("I couldn’t make out that word.", transcript);
   };
   activeRecognition.onend = () => {
     if (recognition !== activeRecognition) return;
