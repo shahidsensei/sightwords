@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fff8e9">
+    <meta name="description" content="A cheerful, voice-powered sight word reading game for kids.">
+    <title>Word Garden — Sight Word Practice</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Word Garden home">
+          <span class="brand-icon" aria-hidden="true">🌼</span>
+          <span>word garden</span>
+        </a>
+        <div class="top-stats" aria-label="Your progress">
+          <span class="stat-chip"><span aria-hidden="true">⭐</span> <span id="star-count">0</span></span>
+          <span class="stat-chip"><span aria-hidden="true">🔥</span> <span id="streak-count">0</span></span>
+        </div>
+      </header>
+
+      <section class="lesson" aria-labelledby="lesson-title">
+        <div class="lesson-heading">
+          <div>
+            <p class="eyebrow">YOUR READING ADVENTURE</p>
+            <h1 id="lesson-title">Let’s grow your word garden!</h1>
+          </div>
+          <div class="level-pill"><span aria-hidden="true">🌱</span> <span id="level-label">Level 1</span></div>
+        </div>
+
+        <div class="progress-track" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <p class="progress-caption" id="progress-caption">Let’s start with a little word!</p>
+
+        <article class="word-card" aria-live="polite">
+          <span class="card-sparkle sparkle-one" aria-hidden="true">✦</span>
+          <span class="card-sparkle sparkle-two" aria-hidden="true">✿</span>
+          <div class="word-emoji" id="word-emoji" aria-hidden="true">🌷</div>
+          <p class="word-label">CAN YOU READ THIS WORD?</p>
+          <div class="word-display" id="word-display">a</div>
+          <button class="listen-word" id="hear-word" type="button" aria-label="Hear the word">
+            <span aria-hidden="true">🔊</span> Hear the word
+          </button>
+        </article>
+
+        <div class="answer-area">
+          <button class="mic-button" id="mic-button" type="button">
+            <span class="mic-icon" aria-hidden="true">🎙️</span>
+            <span id="mic-label">Tap to read aloud</span>
+          </button>
+          <p class="speech-status" id="speech-status" role="status">Say the word when you’re ready!</p>
+          <div class="manual-answer" id="manual-answer">
+            <label class="sr-only" for="answer-input">Type the word you read</label>
+            <input id="answer-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Or type your answer">
+            <button id="submit-answer" type="button">Check</button>
+          </div>
+        </div>
+
+        <div class="bottom-row">
+          <span class="word-count" id="word-count">Word 1</span>
+          <button class="reset-button" id="reset-progress" type="button" title="Start your progress over">Start over</button>
+        </div>
+      </section>
+      <footer>Little steps make big readers <span aria-hidden="true">💛</span></footer>
+    </main>
+    <div class="celebration" id="celebration" aria-hidden="true"></div>
+  </body>
+</html>

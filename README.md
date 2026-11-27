@@ -1,2 +1,22 @@
-# sightwords
-web app to help kids read sightwords
+# Word Garden
+
+A cheerful, mobile-friendly sight word practice app. Kids read each word aloud;
+the browser checks their speech, offers spoken pronunciation hints, and celebrates
+correct answers. Progress and streaks are saved in the browser on the device.
+
+## Run locally
+
+The app loads its word list from `words.json`, so run it from a local web server
+rather than opening `index.html` directly. For example:
+
+```sh
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>. Microphone access requires a supported browser
+and permission; Chrome and Safari provide speech recognition support. Browsers
+without voice recognition can use the answer field instead. Audio feedback uses
+the browser’s built-in speech synthesis.
+
+The word list is ordered from one-letter words to longer words in `words.json`.
+Reading progress is stored in local browser storage and stays on the device.
