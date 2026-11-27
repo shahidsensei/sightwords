@@ -46,6 +46,7 @@ let advanceTimer = null;
 let microphoneReady = false;
 let checkingMicrophone = false;
 let pendingTranscript = "";
+let pendingTranscripts = [];
 let recognitionErrorOccurred = false;
 
 function loadProgress() {
@@ -167,7 +168,7 @@ function checkAnswer(answer) {
     speak(`The word is ${current.word}. ${current.word}.`);
     attempts = 0;
   } else {
-    setStatus(attempts === 1 ? "Good try! Listen to the word, then try again." : "You’re getting closer! Listen one more time.");
+    setStatus(`I heard “${answer}”. ${attempts === 1 ? "Good try! Listen to the word, then try again." : "You’re getting closer! Listen one more time."}`);
     speak(`Listen carefully. ${current.word}.`, { rate: attempts === 1 ? 0.68 : 0.76 });
   }
   renderStats();
@@ -291,20 +292,23 @@ function setupRecognition() {
   recognition = new SpeechRecognition();
   recognition.lang = "en-US";
   recognition.interimResults = true;
-  recognition.maxAlternatives = 1;
+  recognition.maxAlternatives = 3;
   recognition.onstart = () => {
     recognizing = true;
     pendingTranscript = "";
+    pendingTranscripts = [];
     recognitionErrorOccurred = false;
     elements.mic.classList.add("is-listening");
     elements.micLabel.textContent = "Listening…";
     setStatus("I’m listening. Say the word!");
   };
   recognition.onresult = event => {
-    pendingTranscript = Array.from(event.results)
-      .map(result => result[0].transcript)
-      .join(" ")
-      .trim();
+    const results = Array.from(event.results);
+    pendingTranscript = results.map(result => result[0].transcript).join(" ").trim();
+    pendingTranscripts = [pendingTranscript];
+    if (results.length === 1) {
+      pendingTranscripts.push(...Array.from(results[0], alternative => alternative.transcript));
+    }
     if (pendingTranscript) setStatus(`I heard “${pendingTranscript}”.`);
   };
   recognition.onerror = event => {
@@ -333,8 +337,10 @@ function setupRecognition() {
     elements.mic.classList.remove("is-listening");
     elements.micLabel.textContent = "Tap to read aloud";
     if (pendingTranscript) {
-      const answer = pendingTranscript;
+      const currentWord = getCurrentWord().word.toLocaleLowerCase();
+      const answer = pendingTranscripts.find(transcript => cleanAnswer(transcript) === currentWord) || pendingTranscript;
       pendingTranscript = "";
+      pendingTranscripts = [];
       checkAnswer(answer);
     } else if (!recognitionErrorOccurred) {
       const message = "I didn’t hear you. Please try again.";
