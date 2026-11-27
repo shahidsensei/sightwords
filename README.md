@@ -21,5 +21,11 @@ browser; browsers without it can use the answer field instead. No-speech and
 microphone errors are spoken aloud. Audio feedback uses the browser’s built-in
 speech synthesis.
 
+On Android Chrome, if no permission prompt appears, use the icon beside the
+address bar to open site settings and set **Microphone** to **Allow**. Also check
+Android **Settings → Apps → Chrome → Permissions → Microphone**. Reload the app
+after changing permissions. Embedded previews may block microphone access; open
+the app directly in a new tab.
+
 The word list is ordered from one-letter words to longer words in `words.json`.
 Reading progress is stored in local browser storage and stays on the device.

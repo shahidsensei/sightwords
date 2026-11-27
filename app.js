@@ -32,6 +32,7 @@ const elements = {
   checkMicrophone: document.querySelector("#check-microphone"),
   checkMicrophoneLabel: document.querySelector("#check-microphone-label"),
   microphoneStatus: document.querySelector("#microphone-status"),
+  openDirectly: document.querySelector("#open-directly"),
   continueWithoutMicrophone: document.querySelector("#continue-without-microphone")
 };
 
@@ -186,12 +187,15 @@ function startListening() {
 }
 
 function microphoneErrorMessage(error) {
-  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+  if (!window.isSecureContext) {
     return "Microphone access needs a secure connection. Open this app on localhost or HTTPS.";
   }
+  if (!navigator.mediaDevices?.getUserMedia) {
+    return "This page cannot access a microphone. Open it directly in Chrome using HTTPS or localhost, not inside an embedded preview.";
+  }
   const messages = {
-    NotAllowedError: "Microphone access was blocked. Allow microphone access in your browser, then try again.",
-    PermissionDeniedError: "Microphone access was blocked. Allow microphone access in your browser, then try again.",
+    NotAllowedError: "Chrome blocked microphone access. Tap the site controls icon beside the address bar, open Permissions, and set Microphone to Allow. Also check Android Settings > Apps > Chrome > Permissions > Microphone. Then reload and try again. If this is an embedded preview, open the app in a new tab.",
+    PermissionDeniedError: "Chrome blocked microphone access. Tap the site controls icon beside the address bar, open Permissions, and set Microphone to Allow. Also check Android Settings > Apps > Chrome > Permissions > Microphone. Then reload and try again. If this is an embedded preview, open the app in a new tab.",
     NotFoundError: "I couldn’t find a microphone. Connect one, or continue without a microphone.",
     DevicesNotFoundError: "I couldn’t find a microphone. Connect one, or continue without a microphone.",
     NotReadableError: "The microphone is busy or unavailable. Check that another app isn’t using it.",
@@ -221,21 +225,25 @@ async function checkMicrophone() {
   elements.checkMicrophone.disabled = true;
   elements.checkMicrophoneLabel.textContent = "Checking microphone…";
   elements.continueWithoutMicrophone.hidden = true;
+  setMicrophoneStatus("Waiting for Chrome to ask for microphone permission…");
 
   try {
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-      throw new Error("Microphone access needs a secure connection. Open this app on localhost or HTTPS.");
+      const error = new Error(microphoneErrorMessage({ name: "NotSupportedError" }));
+      error.name = "MicrophoneUnavailableError";
+      throw error;
     }
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     stream.getTracks().forEach(track => track.stop());
     beginLesson(true);
   } catch (error) {
-    const message = error.name === "Error" && error.message.startsWith("Microphone access needs")
-      ? error.message
-      : microphoneErrorMessage(error);
+    const message = error.name === "MicrophoneUnavailableError" ? error.message : microphoneErrorMessage(error);
     setMicrophoneStatus(message);
     elements.continueWithoutMicrophone.hidden = false;
-    speak(message, { rate: 0.9 });
+    const spokenMessage = error.name === "NotAllowedError" || error.name === "PermissionDeniedError"
+      ? "Microphone access is blocked. Check Chrome’s microphone permission, then try again."
+      : message;
+    speak(spokenMessage, { rate: 0.9 });
   } finally {
     checkingMicrophone = false;
     elements.checkMicrophone.disabled = false;
@@ -312,6 +320,10 @@ function setupRecognition() {
 
 async function startApp() {
   try {
+    if (window.self !== window.top) {
+      elements.openDirectly.href = window.location.href;
+      elements.openDirectly.hidden = false;
+    }
     const response = await fetch("./words.json");
     if (!response.ok) throw new Error(`Could not load words (${response.status}).`);
     levels = await response.json();
