@@ -7,6 +7,22 @@ const praiseMessages = [
   "Hooray! You got it!"
 ];
 const wordEmojis = ["🌷", "🌻", "🌼", "🌈", "🦋", "🐝", "🌱"];
+const homophoneGroups = [
+  ["be", "bee"],
+  ["by", "buy", "bye"],
+  ["for", "fore", "four"],
+  ["here", "hear"],
+  ["no", "know"],
+  ["one", "won"],
+  ["our", "hour"],
+  ["see", "sea"],
+  ["their", "there", "they're"],
+  ["to", "too", "two"],
+  ["way", "weigh"],
+  ["where", "wear"],
+  ["which", "witch"],
+  ["would", "wood"]
+];
 
 const elements = {
   level: document.querySelector("#level-label"),
@@ -140,10 +156,16 @@ function cleanAnswer(answer) {
   return answer.toLocaleLowerCase().trim().replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "");
 }
 
+function matchesWord(answer, word) {
+  const heard = cleanAnswer(answer);
+  const expected = cleanAnswer(word);
+  return heard === expected || homophoneGroups.some(group => group.includes(heard) && group.includes(expected));
+}
+
 function checkAnswer(answer) {
   if (!answer || progress.completed.length >= words.length || advanceTimer) return;
   const current = getCurrentWord();
-  if (cleanAnswer(answer) === current.word.toLocaleLowerCase()) {
+  if (matchesWord(answer, current.word)) {
     celebrate();
     progress.completed.push(current.word);
     progress.streak += 1;
@@ -345,7 +367,7 @@ function configureRecognition(activeRecognition) {
     elements.micLabel.textContent = "Tap to read aloud";
     if (pendingTranscript) {
       const currentWord = getCurrentWord().word.toLocaleLowerCase();
-      const answer = pendingTranscripts.find(transcript => cleanAnswer(transcript) === currentWord) || pendingTranscript;
+      const answer = pendingTranscripts.find(transcript => matchesWord(transcript, currentWord)) || pendingTranscript;
       pendingTranscript = "";
       pendingTranscripts = [];
       checkAnswer(answer);
