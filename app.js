@@ -42,6 +42,7 @@ let progress = loadProgress();
 let attempts = 0;
 let recognizing = false;
 let recognition = null;
+let SpeechRecognitionAPI = null;
 let advanceTimer = null;
 let microphoneReady = false;
 let checkingMicrophone = false;
@@ -108,8 +109,8 @@ function render() {
     : `Word ${progress.completed.length + 1} of ${words.length}`;
   elements.stars.textContent = String(progress.completed.length);
   elements.streak.textContent = String(progress.streak);
-  elements.mic.disabled = allComplete || !recognition || !microphoneReady;
-  elements.micLabel.textContent = allComplete ? "Garden complete!" : !recognition ? "Voice unavailable" : !microphoneReady ? "Microphone off" : "Tap to read aloud";
+  elements.mic.disabled = allComplete || !SpeechRecognitionAPI || !microphoneReady;
+  elements.micLabel.textContent = allComplete ? "Garden complete!" : !SpeechRecognitionAPI ? "Voice unavailable" : !microphoneReady ? "Microphone off" : "Tap to read aloud";
   elements.hear.disabled = allComplete;
   if (allComplete) setStatus("Wonderful work! You read every word. Start over to play again.");
 }
@@ -186,9 +187,11 @@ function hearWord() {
 }
 
 function startListening() {
-  if (!recognition || recognizing || advanceTimer || elements.mic.disabled) return;
+  if (!SpeechRecognitionAPI || recognizing || advanceTimer || elements.mic.disabled) return;
   try {
     window.speechSynthesis?.cancel();
+    recognition = new SpeechRecognitionAPI();
+    configureRecognition(recognition);
     recognition.start();
   } catch (error) {
     console.warn("Could not start voice recognition.", error);
@@ -223,7 +226,7 @@ function beginLesson(hasMicrophone) {
   if (!hasMicrophone) {
     elements.manual.classList.add("is-visible");
     setStatus("Voice input is off. Type your answer below.");
-  } else if (recognition) {
+  } else if (SpeechRecognitionAPI) {
     setStatus("Microphone ready! Say the word when you’re ready.");
   } else {
     setStatus("This browser can’t listen for words. Type your answer below.");
@@ -289,11 +292,14 @@ function setupRecognition() {
     return;
   }
 
-  recognition = new SpeechRecognition();
-  recognition.lang = "en-US";
-  recognition.interimResults = true;
-  recognition.maxAlternatives = 3;
-  recognition.onstart = () => {
+  SpeechRecognitionAPI = SpeechRecognition;
+}
+
+function configureRecognition(activeRecognition) {
+  activeRecognition.lang = "en-US";
+  activeRecognition.interimResults = true;
+  activeRecognition.maxAlternatives = 3;
+  activeRecognition.onstart = () => {
     recognizing = true;
     pendingTranscript = "";
     pendingTranscripts = [];
@@ -302,7 +308,7 @@ function setupRecognition() {
     elements.micLabel.textContent = "Listening…";
     setStatus("I’m listening. Say the word!");
   };
-  recognition.onresult = event => {
+  activeRecognition.onresult = event => {
     const results = Array.from(event.results);
     pendingTranscript = results.map(result => result[0].transcript).join(" ").trim();
     pendingTranscripts = [pendingTranscript];
@@ -311,7 +317,7 @@ function setupRecognition() {
     }
     if (pendingTranscript) setStatus(`I heard “${pendingTranscript}”.`);
   };
-  recognition.onerror = event => {
+  activeRecognition.onerror = event => {
     const messages = {
       "not-allowed": "Microphone access is off. Check your browser settings, or type your answer.",
       "service-not-allowed": "Voice listening is blocked by the browser. Check its permissions, or type your answer.",
@@ -325,14 +331,15 @@ function setupRecognition() {
     setStatus(message);
     speak(message, { rate: 0.9 });
   };
-  recognition.onnomatch = () => {
+  activeRecognition.onnomatch = () => {
     recognitionErrorOccurred = true;
     const message = "I couldn’t make out a word. Please try again.";
     elements.manual.classList.add("is-visible");
     setStatus(message);
     speak(message, { rate: 0.9 });
   };
-  recognition.onend = () => {
+  activeRecognition.onend = () => {
+    if (recognition !== activeRecognition) return;
     recognizing = false;
     elements.mic.classList.remove("is-listening");
     elements.micLabel.textContent = "Tap to read aloud";
