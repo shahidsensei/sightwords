@@ -249,16 +249,32 @@ function hearWord() {
 
 function startListening() {
   if (!SpeechRecognitionAPI || recognizing || advanceTimer || elements.mic.disabled) return;
+  let activeRecognition;
   try {
+    activeRecognition = new SpeechRecognitionAPI();
+    recognition = activeRecognition;
+    configureRecognition(activeRecognition);
     window.speechSynthesis?.cancel();
-    recognition = new SpeechRecognitionAPI();
-    configureRecognition(recognition);
-    recognition.start();
+    activeRecognition.start();
   } catch (error) {
     console.warn("Could not start voice recognition.", error);
+    if (activeRecognition) disposeRecognition(activeRecognition);
     elements.manual.classList.add("is-visible");
     setStatus("I couldn’t start the microphone. Check its permission, or type your answer.");
   }
+}
+
+function disposeRecognition(activeRecognition) {
+  if (recognition !== activeRecognition) return;
+  activeRecognition.onstart = null;
+  activeRecognition.onresult = null;
+  activeRecognition.onerror = null;
+  activeRecognition.onnomatch = null;
+  activeRecognition.onend = null;
+  recognition = null;
+  recognizing = false;
+  elements.mic.classList.remove("is-listening");
+  if (microphoneReady && SpeechRecognitionAPI) elements.micLabel.textContent = "Tap to read aloud";
 }
 
 function microphoneErrorMessage(error) {
@@ -403,9 +419,6 @@ function configureRecognition(activeRecognition) {
   };
   activeRecognition.onend = () => {
     if (recognition !== activeRecognition) return;
-    recognizing = false;
-    elements.mic.classList.remove("is-listening");
-    elements.micLabel.textContent = "Tap to read aloud";
     if (pendingTranscript) {
       const currentWord = getCurrentWord().word.toLocaleLowerCase();
       const answer = pendingTranscripts.find(transcript => matchesWord(transcript, currentWord)) || pendingTranscript;
@@ -415,6 +428,7 @@ function configureRecognition(activeRecognition) {
     } else if (!recognitionErrorOccurred) {
       handleUnrecognizedInput("I didn’t hear you.");
     }
+    disposeRecognition(activeRecognition);
   };
 }
 
