@@ -71,11 +71,12 @@ function loadProgress() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
     return {
       completed: Array.isArray(saved.completed) ? saved.completed.filter(word => typeof word === "string") : [],
+      skipped: Array.isArray(saved.skipped) ? saved.skipped.filter(word => typeof word === "string") : [],
       streak: Number.isInteger(saved.streak) && saved.streak >= 0 ? saved.streak : 0
     };
   } catch (error) {
     console.warn("Could not load saved reading progress.", error);
-    return { completed: [], streak: 0 };
+    return { completed: [], skipped: [], streak: 0 };
   }
 }
 
@@ -89,7 +90,7 @@ function saveProgress() {
 }
 
 function getCurrentWord() {
-  return words.find(item => !progress.completed.includes(item.word)) || words[words.length - 1];
+  return words.find(item => !progress.completed.includes(item.word) && !progress.skipped.includes(item.word)) || words[words.length - 1];
 }
 
 function currentLevelWords(level) {
@@ -108,27 +109,27 @@ function render() {
   if (!words.length) return;
   const current = getCurrentWord();
   const levelWords = currentLevelWords(current.level);
-  const completedInLevel = levelWords.filter(item => progress.completed.includes(item.word)).length;
+  const completedInLevel = levelWords.filter(item => progress.completed.includes(item.word) || progress.skipped.includes(item.word)).length;
   const levelProgress = Math.round((completedInLevel / levelWords.length) * 100);
-  const allComplete = progress.completed.length >= words.length;
+  const allComplete = progress.completed.length + progress.skipped.length >= words.length;
 
   elements.level.textContent = `Level ${current.level}`;
   elements.progress.style.width = `${levelProgress}%`;
   elements.progressTrack.setAttribute("aria-valuenow", String(levelProgress));
   elements.progressCaption.textContent = allComplete
-    ? "You grew every word in the garden!"
+    ? "You practiced every word in the garden!"
     : `${current.title} · ${completedInLevel} of ${levelWords.length} words`;
   elements.word.textContent = allComplete ? "Yay!" : current.word;
   elements.emoji.textContent = wordEmojis[(progress.completed.length + current.level) % wordEmojis.length];
   elements.count.textContent = allComplete
-    ? `${words.length} words grown!`
-    : `Word ${progress.completed.length + 1} of ${words.length}`;
+    ? `${words.length} words practiced!`
+    : `Word ${progress.completed.length + progress.skipped.length + 1} of ${words.length}`;
   elements.stars.textContent = String(progress.completed.length);
   elements.streak.textContent = String(progress.streak);
   elements.mic.disabled = allComplete || !SpeechRecognitionAPI || !microphoneReady;
   elements.micLabel.textContent = allComplete ? "Garden complete!" : !SpeechRecognitionAPI ? "Voice unavailable" : !microphoneReady ? "Microphone off" : "Tap to read aloud";
   elements.hear.disabled = allComplete;
-  if (allComplete) setStatus("Wonderful work! You read every word. Start over to play again.");
+  if (allComplete) setStatus("Wonderful practice! Start over to play again.");
 }
 
 function setStatus(message) {
@@ -163,7 +164,7 @@ function matchesWord(answer, word) {
 }
 
 function checkAnswer(answer) {
-  if (!answer || progress.completed.length >= words.length || advanceTimer) return;
+  if (!answer || progress.completed.length + progress.skipped.length >= words.length || advanceTimer) return;
   const current = getCurrentWord();
   if (matchesWord(answer, current.word)) {
     celebrate();
@@ -173,13 +174,7 @@ function checkAnswer(answer) {
     const message = praiseMessages[Math.floor(Math.random() * praiseMessages.length)];
     setStatus(message);
     speak(message, { rate: 1 });
-    advanceTimer = window.setTimeout(() => {
-      advanceTimer = null;
-      attempts = 0;
-      elements.input.value = "";
-      render();
-      if (progress.completed.length < words.length) setStatus("Say the word when you’re ready!");
-    }, 1700);
+    scheduleNextWord(1700);
     return;
   }
 
@@ -187,9 +182,7 @@ function checkAnswer(answer) {
   progress.streak = 0;
   saveProgress();
   if (attempts >= 3) {
-    setStatus(`The word is “${current.word}”. Let’s say it together!`);
-    speak(`The word is ${current.word}. ${current.word}.`);
-    attempts = 0;
+    skipCurrentWord();
   } else {
     setStatus(`I heard “${answer}”. ${attempts === 1 ? "Good try! Listen to the word, then try again." : "You’re getting closer! Listen one more time."}`);
     speak(`Listen carefully. ${current.word}.`, { rate: attempts === 1 ? 0.68 : 0.76 });
@@ -200,6 +193,41 @@ function checkAnswer(answer) {
 function renderStats() {
   elements.stars.textContent = String(progress.completed.length);
   elements.streak.textContent = String(progress.streak);
+}
+
+function scheduleNextWord(delay = 1700) {
+  advanceTimer = window.setTimeout(() => {
+    advanceTimer = null;
+    attempts = 0;
+    elements.input.value = "";
+    render();
+    if (progress.completed.length + progress.skipped.length < words.length) {
+      setStatus("Say the word when you’re ready!");
+    }
+  }, delay);
+}
+
+function skipCurrentWord() {
+  const current = getCurrentWord();
+  if (!progress.skipped.includes(current.word)) progress.skipped.push(current.word);
+  progress.streak = 0;
+  saveProgress();
+  setStatus(`The word was “${current.word}”. Let’s try the next one!`);
+  speak(`The word was ${current.word}. Let’s try the next one.`, { rate: 0.9 });
+  scheduleNextWord(2200);
+}
+
+function handleUnrecognizedInput(message) {
+  attempts += 1;
+  progress.streak = 0;
+  saveProgress();
+  renderStats();
+  if (attempts >= 3) {
+    skipCurrentWord();
+    return;
+  }
+  setStatus(`${message} Try again (${attempts} of 3).`);
+  speak(message, { rate: 0.9 });
 }
 
 function hearWord() {
@@ -350,15 +378,17 @@ function configureRecognition(activeRecognition) {
     recognitionErrorOccurred = true;
     elements.manual.classList.add("is-visible");
     const message = messages[event.error] || "I couldn’t hear that. Try again or type your answer.";
-    setStatus(message);
-    speak(message, { rate: 0.9 });
+    if (event.error === "no-speech") {
+      handleUnrecognizedInput("I didn’t hear you.");
+    } else {
+      setStatus(message);
+      speak(message, { rate: 0.9 });
+    }
   };
   activeRecognition.onnomatch = () => {
     recognitionErrorOccurred = true;
-    const message = "I couldn’t make out a word. Please try again.";
     elements.manual.classList.add("is-visible");
-    setStatus(message);
-    speak(message, { rate: 0.9 });
+    handleUnrecognizedInput("I couldn’t make out that word.");
   };
   activeRecognition.onend = () => {
     if (recognition !== activeRecognition) return;
@@ -372,9 +402,7 @@ function configureRecognition(activeRecognition) {
       pendingTranscripts = [];
       checkAnswer(answer);
     } else if (!recognitionErrorOccurred) {
-      const message = "I didn’t hear you. Please try again.";
-      setStatus(message);
-      speak(message, { rate: 0.9 });
+      handleUnrecognizedInput("I didn’t hear you.");
     }
   };
 }
@@ -394,6 +422,7 @@ async function startApp() {
       .flatMap(level => shuffle([...level.words]).map(word => ({ word, level: level.level, title: level.title })));
     if (!words.length) throw new Error("The word list does not contain any words.");
     progress.completed = progress.completed.filter(word => words.some(item => item.word === word));
+    progress.skipped = progress.skipped.filter(word => words.some(item => item.word === word) && !progress.completed.includes(word));
   } catch (error) {
     console.error("Could not start Word Garden.", error);
     setMicrophoneStatus("Oops! I couldn’t load the word garden. Please refresh the page.");
@@ -413,9 +442,9 @@ elements.input.addEventListener("keydown", event => {
   if (event.key === "Enter") elements.submit.click();
 });
 elements.reset.addEventListener("click", () => {
-  if (!progress.completed.length && !progress.streak) return;
+  if (!progress.completed.length && !progress.skipped.length && !progress.streak) return;
   if (!window.confirm("Start your garden over? Your saved stars will be cleared.")) return;
-  progress = { completed: [], streak: 0 };
+  progress = { completed: [], skipped: [], streak: 0 };
   attempts = 0;
   saveProgress();
   render();
