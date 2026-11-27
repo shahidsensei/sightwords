@@ -45,6 +45,8 @@ let recognition = null;
 let advanceTimer = null;
 let microphoneReady = false;
 let checkingMicrophone = false;
+let pendingTranscript = "";
+let recognitionErrorOccurred = false;
 
 function loadProgress() {
   try {
@@ -243,6 +245,7 @@ async function checkMicrophone() {
     }
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     stream.getTracks().forEach(track => track.stop());
+    setupRecognition();
     beginLesson(true);
   } catch (error) {
     const message = error.name === "MicrophoneUnavailableError" ? error.message : microphoneErrorMessage(error);
@@ -287,18 +290,22 @@ function setupRecognition() {
 
   recognition = new SpeechRecognition();
   recognition.lang = "en-US";
-  recognition.interimResults = false;
+  recognition.interimResults = true;
   recognition.maxAlternatives = 1;
   recognition.onstart = () => {
     recognizing = true;
+    pendingTranscript = "";
+    recognitionErrorOccurred = false;
     elements.mic.classList.add("is-listening");
     elements.micLabel.textContent = "Listening…";
     setStatus("I’m listening. Say the word!");
   };
   recognition.onresult = event => {
-    const answer = event.results[0][0].transcript;
-    setStatus(`I heard “${answer}”.`);
-    checkAnswer(answer);
+    pendingTranscript = Array.from(event.results)
+      .map(result => result[0].transcript)
+      .join(" ")
+      .trim();
+    if (pendingTranscript) setStatus(`I heard “${pendingTranscript}”.`);
   };
   recognition.onerror = event => {
     const messages = {
@@ -308,12 +315,14 @@ function setupRecognition() {
       "audio-capture": "I can’t find a microphone. You can type your answer instead.",
       "network": "The browser’s voice service couldn’t connect. Check your internet, or type your answer."
     };
+    recognitionErrorOccurred = true;
     elements.manual.classList.add("is-visible");
     const message = messages[event.error] || "I couldn’t hear that. Try again or type your answer.";
     setStatus(message);
     speak(message, { rate: 0.9 });
   };
   recognition.onnomatch = () => {
+    recognitionErrorOccurred = true;
     const message = "I couldn’t make out a word. Please try again.";
     elements.manual.classList.add("is-visible");
     setStatus(message);
@@ -323,6 +332,15 @@ function setupRecognition() {
     recognizing = false;
     elements.mic.classList.remove("is-listening");
     elements.micLabel.textContent = "Tap to read aloud";
+    if (pendingTranscript) {
+      const answer = pendingTranscript;
+      pendingTranscript = "";
+      checkAnswer(answer);
+    } else if (!recognitionErrorOccurred) {
+      const message = "I didn’t hear you. Please try again.";
+      setStatus(message);
+      speak(message, { rate: 0.9 });
+    }
   };
 }
 
@@ -341,7 +359,6 @@ async function startApp() {
       .flatMap(level => shuffle([...level.words]).map(word => ({ word, level: level.level, title: level.title })));
     if (!words.length) throw new Error("The word list does not contain any words.");
     progress.completed = progress.completed.filter(word => words.some(item => item.word === word));
-    setupRecognition();
   } catch (error) {
     console.error("Could not start Word Garden.", error);
     setMicrophoneStatus("Oops! I couldn’t load the word garden. Please refresh the page.");
