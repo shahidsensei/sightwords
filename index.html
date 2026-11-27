@@ -22,7 +22,24 @@
         </div>
       </header>
 
-      <section class="lesson" aria-labelledby="lesson-title">
+      <section class="microphone-gate" id="microphone-gate" aria-labelledby="gate-title">
+        <div class="gate-flower" aria-hidden="true">🎙️🌼</div>
+        <p class="eyebrow">READY TO READ?</p>
+        <h1 id="gate-title">Let’s check your microphone!</h1>
+        <p class="gate-description">We’ll make sure we can hear you before your first word appears.</p>
+        <button class="mic-button gate-button" id="check-microphone" type="button">
+          <span aria-hidden="true">🎤</span>
+          <span id="check-microphone-label">Check microphone &amp; begin</span>
+        </button>
+        <p class="gate-status" id="microphone-status" role="status" aria-live="polite">
+          Your browser will ask to use the microphone.
+        </p>
+        <button class="continue-button" id="continue-without-microphone" type="button" hidden>
+          Continue without a microphone
+        </button>
+      </section>
+
+      <section class="lesson" id="lesson" aria-labelledby="lesson-title" hidden>
         <div class="lesson-heading">
           <div>
             <p class="eyebrow">YOUR READING ADVENTURE</p>
@@ -41,7 +58,7 @@
           <span class="card-sparkle sparkle-two" aria-hidden="true">✿</span>
           <div class="word-emoji" id="word-emoji" aria-hidden="true">🌷</div>
           <p class="word-label">CAN YOU READ THIS WORD?</p>
-          <div class="word-display" id="word-display">a</div>
+          <div class="word-display" id="word-display"></div>
           <button class="listen-word" id="hear-word" type="button" aria-label="Hear the word">
             <span aria-hidden="true">🔊</span> Hear the word
           </button>

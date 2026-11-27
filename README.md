@@ -13,10 +13,13 @@ rather than opening `index.html` directly. For example:
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000>. Microphone access requires a supported browser
-and permission; Chrome and Safari provide speech recognition support. Browsers
-without voice recognition can use the answer field instead. Audio feedback uses
-the browser’s built-in speech synthesis.
+Then open <http://localhost:8000>. Before showing the first word, Word Garden
+asks you to check microphone access. Allow access in the browser prompt. If there
+is no microphone or permission is blocked, the error is spoken aloud and you can
+retry or continue with typed answers. Voice recognition requires a supported
+browser; browsers without it can use the answer field instead. No-speech and
+microphone errors are spoken aloud. Audio feedback uses the browser’s built-in
+speech synthesis.
 
 The word list is ordered from one-letter words to longer words in `words.json`.
 Reading progress is stored in local browser storage and stays on the device.

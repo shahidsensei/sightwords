@@ -30,6 +30,7 @@ body {
 
 button, input { font: inherit; }
 button { cursor: pointer; }
+[hidden] { display: none !important; }
 
 .app-shell {
   width: min(100% - 40px, 760px);
@@ -70,6 +71,23 @@ button { cursor: pointer; }
   font-weight: 800;
   text-align: center;
 }
+
+.microphone-gate {
+  flex: 1;
+  min-height: 430px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  text-align: center;
+}
+.gate-flower { margin-bottom: 15px; font-size: 46px; }
+.microphone-gate h1 { font-size: clamp(24px, 5vw, 34px); }
+.gate-description { max-width: 380px; margin: 12px 0 25px; color: #78868f; font-size: 15px; line-height: 1.6; }
+.gate-button { min-width: 250px; }
+.gate-status { min-height: 24px; margin: 17px 0 0; color: #78868f; font-size: 13px; font-weight: 700; }
+.continue-button { margin-top: 6px; padding: 9px 14px; border: 0; border-radius: 12px; background: #fff3d4; color: #80621f; font-size: 13px; font-weight: 800; }
 
 .lesson { flex: 1; padding: 25px 0 16px; }
 .lesson-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
@@ -205,6 +223,7 @@ footer { padding: 8px 0 18px; color: #a0a69e; font-size: 11px; font-weight: 700;
   .app-shell { width: min(100% - 28px, 450px); }
   .topbar { height: 67px; }
   .brand { font-size: 17px; }
+  .microphone-gate { min-height: 380px; padding: 25px 10px; }
   .lesson { padding-top: 15px; }
   .lesson-heading { align-items: flex-start; }
   .level-pill { padding: 8px 10px; font-size: 12px; }
@@ -216,6 +235,10 @@ footer { padding: 8px 0 18px; color: #a0a69e; font-size: 11px; font-weight: 700;
 @media (max-height: 650px) and (orientation: landscape) {
   .app-shell { width: min(100% - 48px, 900px); min-height: 100svh; }
   .topbar { height: 56px; }
+  .microphone-gate { min-height: 300px; padding: 12px 10px; }
+  .gate-flower { margin-bottom: 5px; font-size: 34px; }
+  .gate-description { margin: 6px 0 12px; }
+  .gate-status { margin-top: 10px; }
   .lesson { padding: 8px 0; }
   .lesson-heading { align-items: center; }
   .eyebrow { font-size: 9px; }

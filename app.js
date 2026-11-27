@@ -26,7 +26,13 @@ const elements = {
   submit: document.querySelector("#submit-answer"),
   reset: document.querySelector("#reset-progress"),
   celebration: document.querySelector("#celebration"),
-  manual: document.querySelector("#manual-answer")
+  manual: document.querySelector("#manual-answer"),
+  gate: document.querySelector("#microphone-gate"),
+  lesson: document.querySelector("#lesson"),
+  checkMicrophone: document.querySelector("#check-microphone"),
+  checkMicrophoneLabel: document.querySelector("#check-microphone-label"),
+  microphoneStatus: document.querySelector("#microphone-status"),
+  continueWithoutMicrophone: document.querySelector("#continue-without-microphone")
 };
 
 let levels = [];
@@ -36,6 +42,8 @@ let attempts = 0;
 let recognizing = false;
 let recognition = null;
 let advanceTimer = null;
+let microphoneReady = false;
+let checkingMicrophone = false;
 
 function loadProgress() {
   try {
@@ -88,14 +96,18 @@ function render() {
     : `Word ${progress.completed.length + 1} of ${words.length}`;
   elements.stars.textContent = String(progress.completed.length);
   elements.streak.textContent = String(progress.streak);
-  elements.mic.disabled = allComplete || !recognition;
-  elements.micLabel.textContent = allComplete ? "Garden complete!" : recognition ? "Tap to read aloud" : "Voice unavailable";
+  elements.mic.disabled = allComplete || !recognition || !microphoneReady;
+  elements.micLabel.textContent = allComplete ? "Garden complete!" : !recognition ? "Voice unavailable" : !microphoneReady ? "Microphone off" : "Tap to read aloud";
   elements.hear.disabled = allComplete;
   if (allComplete) setStatus("Wonderful work! You read every word. Start over to play again.");
 }
 
 function setStatus(message) {
   elements.status.textContent = message;
+}
+
+function setMicrophoneStatus(message) {
+  elements.microphoneStatus.textContent = message;
 }
 
 function speak(text, { rate = 0.82, onEnd } = {}) {
@@ -173,6 +185,64 @@ function startListening() {
   }
 }
 
+function microphoneErrorMessage(error) {
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+    return "Microphone access needs a secure connection. Open this app on localhost or HTTPS.";
+  }
+  const messages = {
+    NotAllowedError: "Microphone access was blocked. Allow microphone access in your browser, then try again.",
+    PermissionDeniedError: "Microphone access was blocked. Allow microphone access in your browser, then try again.",
+    NotFoundError: "I couldn’t find a microphone. Connect one, or continue without a microphone.",
+    DevicesNotFoundError: "I couldn’t find a microphone. Connect one, or continue without a microphone.",
+    NotReadableError: "The microphone is busy or unavailable. Check that another app isn’t using it.",
+    TrackStartError: "The microphone is busy or unavailable. Check that another app isn’t using it."
+  };
+  return messages[error.name] || "I couldn’t access the microphone. Check its connection and permission, then try again.";
+}
+
+function beginLesson(hasMicrophone) {
+  microphoneReady = hasMicrophone;
+  elements.gate.hidden = true;
+  elements.lesson.hidden = false;
+  render();
+  if (!hasMicrophone) {
+    elements.manual.classList.add("is-visible");
+    setStatus("Voice input is off. Type your answer below.");
+  } else if (recognition) {
+    setStatus("Microphone ready! Say the word when you’re ready.");
+  } else {
+    setStatus("This browser can’t listen for words. Type your answer below.");
+  }
+}
+
+async function checkMicrophone() {
+  if (checkingMicrophone || !words.length) return;
+  checkingMicrophone = true;
+  elements.checkMicrophone.disabled = true;
+  elements.checkMicrophoneLabel.textContent = "Checking microphone…";
+  elements.continueWithoutMicrophone.hidden = true;
+
+  try {
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      throw new Error("Microphone access needs a secure connection. Open this app on localhost or HTTPS.");
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach(track => track.stop());
+    beginLesson(true);
+  } catch (error) {
+    const message = error.name === "Error" && error.message.startsWith("Microphone access needs")
+      ? error.message
+      : microphoneErrorMessage(error);
+    setMicrophoneStatus(message);
+    elements.continueWithoutMicrophone.hidden = false;
+    speak(message, { rate: 0.9 });
+  } finally {
+    checkingMicrophone = false;
+    elements.checkMicrophone.disabled = false;
+    elements.checkMicrophoneLabel.textContent = "Try microphone again";
+  }
+}
+
 function celebrate() {
   const confetti = ["🌟", "🌼", "✨", "💛", "🌈"];
   elements.celebration.replaceChildren();
@@ -223,7 +293,15 @@ function setupRecognition() {
       "network": "The browser’s voice service couldn’t connect. Check your internet, or type your answer."
     };
     elements.manual.classList.add("is-visible");
-    setStatus(messages[event.error] || "I couldn’t hear that. Try again or type your answer.");
+    const message = messages[event.error] || "I couldn’t hear that. Try again or type your answer.";
+    setStatus(message);
+    speak(message, { rate: 0.9 });
+  };
+  recognition.onnomatch = () => {
+    const message = "I couldn’t make out a word. Please try again.";
+    elements.manual.classList.add("is-visible");
+    setStatus(message);
+    speak(message, { rate: 0.9 });
   };
   recognition.onend = () => {
     recognizing = false;
@@ -242,15 +320,15 @@ async function startApp() {
     if (!words.length) throw new Error("The word list does not contain any words.");
     progress.completed = progress.completed.filter(word => words.some(item => item.word === word));
     setupRecognition();
-    render();
   } catch (error) {
     console.error("Could not start Word Garden.", error);
-    setStatus("Oops! I couldn’t load the word garden. Please refresh the page.");
-    elements.mic.disabled = true;
-    elements.hear.disabled = true;
+    setMicrophoneStatus("Oops! I couldn’t load the word garden. Please refresh the page.");
+    elements.checkMicrophone.disabled = true;
   }
 }
 
+elements.checkMicrophone.addEventListener("click", checkMicrophone);
+elements.continueWithoutMicrophone.addEventListener("click", () => beginLesson(false));
 elements.mic.addEventListener("click", startListening);
 elements.hear.addEventListener("click", hearWord);
 elements.submit.addEventListener("click", () => {
