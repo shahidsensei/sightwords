@@ -12,6 +12,8 @@ to listen to or recognise speech.
 - Each set must have a stable identifier and a list of words.
 - The app must let the user choose any available set, identified in the
   interface as Set 1, Set 2, and so on.
+- During practice, the interface must display the selected set's title along
+  with its set number.
 - The app must let the user return to the set chooser and choose a different
   set at any time.
 
