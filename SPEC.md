@@ -57,9 +57,9 @@ to listen to or recognise speech.
   to `0` and start a fresh practice round. Other users' progress and progress
   in other sets must remain unchanged.
 
-## Speech and privacy
+## Self-report and privacy
 
-- The app must not require a microphone, speech recognition, or speech
-  transcription. The user self-reports whether they said the word correctly.
+- The app must not use voice input, speech recognition, or speech transcription.
+  The user self-reports whether they said the word correctly.
 - The app must not send the user's name or practice counts to a server; they
   are stored locally in the browser.

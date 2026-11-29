@@ -1,8 +1,7 @@
 # Word Garden
 
 Word Garden helps learners practise words from themed sets. A learner chooses
-a set, practises its words, and tracks progress without needing a microphone
-or speech recognition.
+a set, practises its words, and tracks personal progress.
 
 ## How it works
 
@@ -18,9 +17,8 @@ or speech recognition.
   set has been answered correctly 10 times, the set is mastered. The learner
   can restart that set without changing other saved progress.
 
-The learner self-reports each result. The app does not use a microphone,
-speech recognition, or speech transcription. Names and practice counts remain
-in local browser storage and are not sent to a server.
+The learner self-reports each result. Names and practice counts remain in
+local browser storage and are not sent to a server.
 
 ## Run locally
 

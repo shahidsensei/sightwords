@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#fff8e9">
-    <meta name="description" content="A cheerful, voice-powered sight word reading game for kids.">
-    <title>Word Garden — Sight Word Practice</title>
+    <meta name="description" content="A cheerful word practice app with locally saved progress.">
+    <title>Word Garden — Word Practice</title>
     <link rel="stylesheet" href="styles.css">
     <script src="app.js" defer></script>
   </head>
@@ -16,93 +16,95 @@
           <span class="brand-icon" aria-hidden="true">🌼</span>
           <span>word garden</span>
         </a>
-        <div class="top-stats" aria-label="Your progress">
-          <span class="stat-chip"><span aria-hidden="true">⭐</span> <span id="star-count">0</span></span>
-          <span class="stat-chip"><span aria-hidden="true">🔥</span> <span id="streak-count">0</span></span>
-        </div>
+        <button class="text-button" id="change-reader" type="button" hidden>Change learner</button>
       </header>
 
-      <section class="microphone-gate" id="microphone-gate" aria-labelledby="gate-title">
-        <div class="gate-flower" aria-hidden="true">🎙️🌼</div>
-        <p class="eyebrow">READY TO READ?</p>
-        <h1 id="gate-title">Let’s check your microphone!</h1>
-        <p class="gate-description">We’ll make sure we can hear you before your first word appears.</p>
-        <button class="mic-button gate-button" id="check-microphone" type="button">
-          <span aria-hidden="true">🎤</span>
-          <span id="check-microphone-label">Check microphone &amp; begin</span>
-        </button>
-        <p class="gate-status" id="microphone-status" role="status" aria-live="polite">
-          Your browser will ask to use the microphone.
-        </p>
-        <p class="permission-help" id="permission-help">
-          If no prompt appears, allow Microphone in Chrome’s site settings and in Android app permissions, then try again.
-        </p>
-        <a class="open-directly" id="open-directly" href="#" target="_blank" rel="noopener" hidden>
-          Open this app in a new tab
-        </a>
-        <a class="open-directly" href="./test/mic-test.html">Test microphone</a>
-        <button class="continue-button" id="continue-without-microphone" type="button" hidden>
-          Continue without a microphone
-        </button>
+      <p class="notice" id="notice" role="status" aria-live="polite">Loading word sets…</p>
+      <section class="error-panel" id="app-error" role="alert" hidden>
+        <h1>We couldn’t load the word sets.</h1>
+        <p id="app-error-message">Check your connection and refresh the page.</p>
       </section>
 
-      <section class="lesson" id="lesson" aria-labelledby="lesson-title" hidden>
-        <div class="lesson-heading">
-          <div>
-            <p class="eyebrow">YOUR READING ADVENTURE</p>
-            <h1 id="lesson-title">Let’s grow your word garden!</h1>
-          </div>
-          <div class="level-pill"><span aria-hidden="true">🌱</span> <span id="level-label">Set 1</span></div>
+      <section class="screen reader-screen" id="reader-screen" aria-labelledby="reader-heading" hidden>
+        <div class="screen-heading">
+          <p class="eyebrow">WELCOME TO WORD GARDEN</p>
+          <h1 id="reader-heading">Who’s practising today?</h1>
+          <p class="intro" id="reader-intro">Choose a learner or add a new name to begin.</p>
         </div>
 
-        <div class="progress-track" role="progressbar" aria-label="Set progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="reader-list" id="reader-list" aria-label="Saved learners"></div>
+        <form class="reader-form" id="reader-form">
+          <h2 id="reader-form-heading">Add a learner</h2>
+          <label for="reader-name">Learner name</label>
+          <input id="reader-name" name="readerName" type="text" maxlength="40" autocomplete="name" required>
+          <p class="form-error" id="reader-error" role="alert" hidden></p>
+          <div class="button-row">
+            <button class="primary-button" id="save-reader" type="submit">Add learner</button>
+            <button class="secondary-button" id="cancel-edit" type="button" hidden>Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="screen set-screen" id="set-screen" aria-labelledby="set-heading" hidden>
+        <div class="screen-heading">
+          <p class="eyebrow">YOUR WORD GARDEN</p>
+          <h1 id="set-heading">Choose a set, <span id="reader-greeting"></span></h1>
+          <p class="intro">Pick a word set to start practising. You can switch sets at any time.</p>
+        </div>
+        <div class="screen-actions">
+          <button class="text-button" id="edit-reader" type="button">Edit learner name</button>
+        </div>
+        <div class="set-list" id="set-list" aria-label="Available word sets"></div>
+      </section>
+
+      <section class="screen practice-screen" id="practice-screen" aria-labelledby="practice-heading" hidden>
+        <div class="practice-toolbar">
+          <button class="text-button" id="back-to-sets" type="button">← Choose a different set</button>
+          <button class="text-button" id="edit-reader-practice" type="button">Edit learner name</button>
+        </div>
+        <div class="practice-heading">
+          <p class="eyebrow" id="set-number">SET 1</p>
+          <h1 id="practice-heading"></h1>
+        </div>
+
+        <div class="progress-track" role="progressbar" aria-label="Set mastery progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
           <div class="progress-fill" id="progress-fill"></div>
         </div>
-        <p class="progress-caption" id="progress-caption">Let’s start with a little word!</p>
+        <p class="progress-caption" id="set-progress">0 of 0 words mastered</p>
 
-        <article class="word-card" aria-live="polite">
-          <span class="card-sparkle sparkle-one" aria-hidden="true">✦</span>
-          <span class="card-sparkle sparkle-two" aria-hidden="true">✿</span>
-          <div class="word-emoji" id="word-emoji" aria-hidden="true">🌷</div>
-          <p class="word-label">CAN YOU READ THIS WORD?</p>
-          <div class="word-display" id="word-display"></div>
-          <button class="listen-word" id="hear-word" type="button" aria-label="Hear the word">
-            <span aria-hidden="true">🔊</span> Hear the word
-          </button>
+        <article class="word-card" id="word-card" aria-live="polite">
+          <p class="word-label">PRACTISE THIS WORD</p>
+          <p class="word-display" id="word-display"></p>
+          <div class="word-counts" aria-label="Current word progress">
+            <p>Correct: <strong id="correct-count">0</strong> / 10</p>
+            <p>Practice more: <strong id="practice-more-count">0</strong></p>
+          </div>
         </article>
 
-        <div class="answer-area">
-          <button class="mic-button" id="mic-button" type="button">
-            <span class="mic-icon" aria-hidden="true">🎙️</span>
-            <span id="mic-label">Tap to read aloud</span>
-          </button>
-          <p class="speech-status" id="speech-status" role="status">Say the word when you’re ready!</p>
-          <div class="manual-answer" id="manual-answer">
-            <label class="sr-only" for="answer-input">Type the word you read</label>
-            <input id="answer-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Or type your answer">
-            <button id="submit-answer" type="button">Check</button>
+        <div class="answer-area" id="answer-area">
+          <p class="answer-prompt">How did that go?</p>
+          <div class="button-row response-buttons">
+            <button class="primary-button" id="correct-button" type="button">✓ Correct</button>
+            <button class="secondary-button" id="practice-more-button" type="button">↻ Practice more</button>
           </div>
         </div>
 
-        <details class="speech-debug" open>
-          <summary>Speech debug log</summary>
-          <div class="debug-toolbar">
-            <span>Transcript and browser events stay on this device.</span>
-            <div>
-              <button id="copy-debug-log" type="button">Copy</button>
-              <button id="clear-debug-log" type="button">Clear</button>
-            </div>
+        <section class="mastered-panel" id="mastered-panel" aria-live="polite" hidden>
+          <h2 id="mastered-message">You have mastered this set.</h2>
+          <p>Your progress is saved. You can start a fresh round or choose another set.</p>
+          <div class="button-row">
+            <button class="primary-button" id="retry-set" type="button">Practise this set again</button>
+            <button class="secondary-button" id="mastered-choose-set" type="button">Choose another set</button>
           </div>
-          <pre id="debug-log" role="log" aria-live="off">No listens yet. Tap the microphone to record diagnostic details.</pre>
+        </section>
+
+        <details class="word-progress">
+          <summary>View all word progress</summary>
+          <ul id="word-progress-list"></ul>
         </details>
-
-        <div class="bottom-row">
-          <span class="word-count" id="word-count">Word 1</span>
-          <button class="reset-button" id="reset-progress" type="button" title="Start your progress over">Start over</button>
-        </div>
       </section>
+
       <footer>Little steps make big readers <span aria-hidden="true">💛</span></footer>
     </main>
-    <div class="celebration" id="celebration" aria-hidden="true"></div>
   </body>
 </html>
