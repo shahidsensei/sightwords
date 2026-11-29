@@ -138,12 +138,18 @@ test("a correct answer leaves the current round; practice-more answers stay elig
   chooseFirstSet(elements);
   elements.get("#whole-set-button").handlers.click();
 
+  assert.equal(elements.get("#progress-fill").style.width, "0%");
+  assert.equal(elements.get(".progress-track").attributes["aria-valuenow"], "0");
+  assert.equal(elements.get("#set-progress").textContent, "0 of 47 words mastered");
+
   const firstWordId = hooks.currentWordId;
   elements.get("#practice-more-button").handlers.click();
   assert.equal(hooks.getWordCounts(reader.id, 1, firstWordId).correctCount, 0);
   assert.equal(hooks.getWordCounts(reader.id, 1, firstWordId).practiceMoreCount, 1);
   assert.ok(hooks.sessionWordIds.includes(firstWordId));
   assert.notEqual(hooks.currentWordId, firstWordId);
+  assert.equal(elements.get("#progress-fill").style.width, "0%");
+  assert.equal(elements.get(".progress-track").attributes["aria-valuenow"], "0");
 
   const correctWordId = hooks.currentWordId;
   elements.get("#correct-button").handlers.click();
@@ -151,6 +157,23 @@ test("a correct answer leaves the current round; practice-more answers stay elig
   assert.equal(hooks.getWordCounts(reader.id, 1, correctWordId).practiceMoreCount, 0);
   assert.ok(!hooks.sessionWordIds.includes(correctWordId));
   assert.equal(hooks.getWordCounts(reader.id, 2, correctWordId).correctCount, 0);
+  assert.equal(elements.get("#progress-fill").style.width, `${Math.round(100 / 47)}%`);
+  assert.equal(elements.get(".progress-track").attributes["aria-valuenow"], String(Math.round(100 / 47)));
+  assert.equal(elements.get("#set-progress").textContent, "1 of 47 words mastered");
+  assert.equal(elements.get("#word-progress-list").children.find(item => item.children[0].textContent === hooks.sets[0].words.find(word => word.id === correctWordId).word).children[1].textContent, "Mastered");
+});
+
+test("the interface does not display per-word correct or practice-more counts", async () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const { elements, hooks } = await bootApp();
+  addReader(elements, "Ava");
+  chooseFirstSet(elements);
+  elements.get("#whole-set-button").handlers.click();
+  hooks.renderPractice();
+
+  assert.doesNotMatch(html, /id="correct-count"|id="practice-more-count"/);
+  assert.equal(elements.get("#word-card").children.some(item => item.className === "word-counts"), false);
+  assert.equal(elements.get("#word-progress-list").children[0].children[1].textContent, "Needs practice");
 });
 
 test("Practice more mode contains only previously flagged, not-yet-correct words", async () => {

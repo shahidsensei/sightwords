@@ -78,8 +78,6 @@ const elements = {
   wordCard: document.querySelector("#word-card"),
   wordPicture: document.querySelector("#word-picture"),
   word: document.querySelector("#word-display"),
-  correctCount: document.querySelector("#correct-count"),
-  practiceMoreCount: document.querySelector("#practice-more-count"),
   answerArea: document.querySelector("#answer-area"),
   correctButton: document.querySelector("#correct-button"),
   practiceMoreButton: document.querySelector("#practice-more-button"),
@@ -309,7 +307,7 @@ function renderWordProgress(readerId, set) {
     const label = document.createElement("span");
     label.textContent = word.word;
     const value = document.createElement("span");
-    value.textContent = `Correct ${counts.correctCount} · Practice more ${counts.practiceMoreCount}`;
+    value.textContent = counts.correctCount > 0 ? "Mastered" : "Needs practice";
     item.append(label, value);
     elements.wordProgressList.append(item);
   }
@@ -355,10 +353,7 @@ function renderPractice() {
     word = chooseRandomWord(pool);
     currentWordId = word.id;
   }
-  const counts = getWordCounts(reader.id, set.id, word.id);
   elements.word.textContent = word.word;
-  elements.correctCount.textContent = String(counts.correctCount);
-  elements.practiceMoreCount.textContent = String(counts.practiceMoreCount);
   const picture = state.includePictures ? pictureByWord[word.word] : null;
   elements.wordPicture.textContent = picture || "";
   elements.wordPicture.hidden = !picture;

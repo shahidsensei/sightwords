@@ -36,6 +36,10 @@ self-report whether they know each displayed word.
   - `correctCount`, initially `0`.
   - `practiceMoreCount`, initially `0`.
 - Counts must be saved and restored when the app is reopened.
+- The app must not display individual words' `correctCount` or
+  `practiceMoreCount` values. It may show each word as mastered or still
+  needing practice, and must show the overall mastered-word count and progress
+  bar for the selected set.
 
 ## Practice flow
 
