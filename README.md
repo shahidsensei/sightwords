@@ -6,7 +6,7 @@ correct answers. Progress and streaks are saved in the browser on the device.
 
 ## Run locally
 
-The app loads its word list from `words.json`, so run it from a local web server
+The app loads its word sets from `word_lists.csv`, so run it from a local web server
 rather than opening `index.html` directly. For example:
 
 ```sh
@@ -27,5 +27,5 @@ Android **Settings → Apps → Chrome → Permissions → Microphone**. Reload 
 after changing permissions. Embedded previews may block microphone access; open
 the app directly in a new tab.
 
-The word list is ordered from one-letter words to longer words in `words.json`.
-Reading progress is stored in local browser storage and stays on the device.
+The CSV contains numbered word sets and their display order. Reading progress
+is stored in local browser storage and stays on the device.

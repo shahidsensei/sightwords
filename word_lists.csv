@@ -1,0 +1,280 @@
+set_number,set_title,word_order,word
+1,Core Sight Words,1,I
+1,Core Sight Words,2,am
+1,Core Sight Words,3,the
+1,Core Sight Words,4,a
+1,Core Sight Words,5,to
+1,Core Sight Words,6,is
+1,Core Sight Words,7,in
+1,Core Sight Words,8,it
+1,Core Sight Words,9,and
+1,Core Sight Words,10,on
+1,Core Sight Words,11,my
+1,Core Sight Words,12,we
+1,Core Sight Words,13,me
+1,Core Sight Words,14,he
+1,Core Sight Words,15,she
+1,Core Sight Words,16,you
+1,Core Sight Words,17,like
+1,Core Sight Words,18,see
+1,Core Sight Words,19,go
+1,Core Sight Words,20,can
+1,Core Sight Words,21,be
+1,Core Sight Words,22,at
+1,Core Sight Words,23,an
+1,Core Sight Words,24,as
+1,Core Sight Words,25,by
+1,Core Sight Words,26,if
+1,Core Sight Words,27,no
+1,Core Sight Words,28,so
+1,Core Sight Words,29,do
+1,Core Sight Words,30,up
+1,Core Sight Words,31,or
+1,Core Sight Words,32,all
+1,Core Sight Words,33,was
+1,Core Sight Words,34,are
+1,Core Sight Words,35,for
+1,Core Sight Words,36,of
+1,Core Sight Words,37,this
+1,Core Sight Words,38,that
+1,Core Sight Words,39,have
+1,Core Sight Words,40,has
+1,Core Sight Words,41,had
+1,Core Sight Words,42,from
+1,Core Sight Words,43,they
+1,Core Sight Words,44,them
+1,Core Sight Words,45,then
+1,Core Sight Words,46,there
+1,Core Sight Words,47,here
+2,Everyday and People Words,1,dad
+2,Everyday and People Words,2,mum
+2,Everyday and People Words,3,mummy
+2,Everyday and People Words,4,daddy
+2,Everyday and People Words,5,brother
+2,Everyday and People Words,6,sister
+2,Everyday and People Words,7,teacher
+2,Everyday and People Words,8,friend
+2,Everyday and People Words,9,boy
+2,Everyday and People Words,10,girl
+2,Everyday and People Words,11,baby
+2,Everyday and People Words,12,man
+2,Everyday and People Words,13,woman
+2,Everyday and People Words,14,home
+2,Everyday and People Words,15,house
+2,Everyday and People Words,16,school
+2,Everyday and People Words,17,park
+2,Everyday and People Words,18,shop
+2,Everyday and People Words,19,garden
+2,Everyday and People Words,20,class
+2,Everyday and People Words,21,bus
+2,Everyday and People Words,22,car
+2,Everyday and People Words,23,bike
+2,Everyday and People Words,24,train
+2,Everyday and People Words,25,bed
+2,Everyday and People Words,26,bag
+2,Everyday and People Words,27,toy
+2,Everyday and People Words,28,table
+2,Everyday and People Words,29,chair
+2,Everyday and People Words,30,door
+2,Everyday and People Words,31,window
+2,Everyday and People Words,32,floor
+2,Everyday and People Words,33,food
+2,Everyday and People Words,34,water
+2,Everyday and People Words,35,hand
+2,Everyday and People Words,36,eye
+2,Everyday and People Words,37,face
+2,Everyday and People Words,38,name
+3,Action Words,1,run
+3,Action Words,2,walk
+3,Action Words,3,jump
+3,Action Words,4,hop
+3,Action Words,5,skip
+3,Action Words,6,sit
+3,Action Words,7,stand
+3,Action Words,8,eat
+3,Action Words,9,drink
+3,Action Words,10,sleep
+3,Action Words,11,read
+3,Action Words,12,write
+3,Action Words,13,draw
+3,Action Words,14,sing
+3,Action Words,15,clap
+3,Action Words,16,help
+3,Action Words,17,make
+3,Action Words,18,play
+3,Action Words,19,say
+3,Action Words,20,cry
+3,Action Words,21,smile
+3,Action Words,22,laugh
+3,Action Words,23,look
+3,Action Words,24,see
+3,Action Words,25,come
+3,Action Words,26,go
+3,Action Words,27,put
+3,Action Words,28,take
+3,Action Words,29,find
+3,Action Words,30,give
+3,Action Words,31,open
+3,Action Words,32,close
+3,Action Words,33,cut
+3,Action Words,34,wash
+3,Action Words,35,clean
+3,Action Words,36,build
+4,Describing Words,1,happy
+4,Describing Words,2,sad
+4,Describing Words,3,angry
+4,Describing Words,4,afraid
+4,Describing Words,5,brave
+4,Describing Words,6,tired
+4,Describing Words,7,sleepy
+4,Describing Words,8,hungry
+4,Describing Words,9,thirsty
+4,Describing Words,10,hot
+4,Describing Words,11,cold
+4,Describing Words,12,wet
+4,Describing Words,13,dry
+4,Describing Words,14,clean
+4,Describing Words,15,dirty
+4,Describing Words,16,nice
+4,Describing Words,17,funny
+4,Describing Words,18,tall
+4,Describing Words,19,short
+4,Describing Words,20,fat
+4,Describing Words,21,thin
+4,Describing Words,22,good
+4,Describing Words,23,bad
+4,Describing Words,24,fast
+4,Describing Words,25,slow
+4,Describing Words,26,big
+4,Describing Words,27,small
+4,Describing Words,28,loud
+4,Describing Words,29,quiet
+4,Describing Words,30,beautiful
+4,Describing Words,31,kind
+4,Describing Words,32,mean
+4,Describing Words,33,sweet
+4,Describing Words,34,hard
+4,Describing Words,35,soft
+5,Question and Linking Words,1,what
+5,Question and Linking Words,2,where
+5,Question and Linking Words,3,who
+5,Question and Linking Words,4,when
+5,Question and Linking Words,5,why
+5,Question and Linking Words,6,how
+5,Question and Linking Words,7,with
+5,Question and Linking Words,8,from
+5,Question and Linking Words,9,after
+5,Question and Linking Words,10,before
+5,Question and Linking Words,11,because
+5,Question and Linking Words,12,but
+5,Question and Linking Words,13,and
+5,Question and Linking Words,14,then
+5,Question and Linking Words,15,so
+5,Question and Linking Words,16,too
+5,Question and Linking Words,17,very
+5,Question and Linking Words,18,now
+5,Question and Linking Words,19,out
+5,Question and Linking Words,20,into
+5,Question and Linking Words,21,under
+5,Question and Linking Words,22,over
+5,Question and Linking Words,23,near
+5,Question and Linking Words,24,far
+5,Question and Linking Words,25,some
+5,Question and Linking Words,26,any
+5,Question and Linking Words,27,many
+5,Question and Linking Words,28,much
+5,Question and Linking Words,29,more
+5,Question and Linking Words,30,every
+5,Question and Linking Words,31,each
+5,Question and Linking Words,32,one
+5,Question and Linking Words,33,two
+5,Question and Linking Words,34,three
+5,Question and Linking Words,35,four
+5,Question and Linking Words,36,five
+5,Question and Linking Words,37,six
+5,Question and Linking Words,38,seven
+5,Question and Linking Words,39,eight
+5,Question and Linking Words,40,nine
+5,Question and Linking Words,41,ten
+6,Colour and Time Words,1,red
+6,Colour and Time Words,2,blue
+6,Colour and Time Words,3,green
+6,Colour and Time Words,4,yellow
+6,Colour and Time Words,5,black
+6,Colour and Time Words,6,white
+6,Colour and Time Words,7,pink
+6,Colour and Time Words,8,orange
+6,Colour and Time Words,9,purple
+6,Colour and Time Words,10,brown
+6,Colour and Time Words,11,day
+6,Colour and Time Words,12,night
+6,Colour and Time Words,13,morning
+6,Colour and Time Words,14,afternoon
+6,Colour and Time Words,15,evening
+6,Colour and Time Words,16,today
+6,Colour and Time Words,17,tomorrow
+6,Colour and Time Words,18,yesterday
+6,Colour and Time Words,19,soon
+6,Colour and Time Words,20,later
+6,Colour and Time Words,21,now
+6,Colour and Time Words,22,again
+6,Colour and Time Words,23,always
+6,Colour and Time Words,24,never
+7,School and Play Words,1,book
+7,School and Play Words,2,pen
+7,School and Play Words,3,pencil
+7,School and Play Words,4,paper
+7,School and Play Words,5,crayon
+7,School and Play Words,6,bag
+7,School and Play Words,7,ruler
+7,School and Play Words,8,eraser
+7,School and Play Words,9,desk
+7,School and Play Words,10,board
+7,School and Play Words,11,teacher
+7,School and Play Words,12,friend
+7,School and Play Words,13,playground
+7,School and Play Words,14,toy
+7,School and Play Words,15,ball
+7,School and Play Words,16,game
+7,School and Play Words,17,story
+7,School and Play Words,18,song
+7,School and Play Words,19,dance
+7,School and Play Words,20,art
+7,School and Play Words,21,music
+7,School and Play Words,22,PE
+7,School and Play Words,23,computer
+7,School and Play Words,24,classroom
+7,School and Play Words,25,school
+7,School and Play Words,26,library
+7,School and Play Words,27,canteen
+7,School and Play Words,28,toilet
+8,Extension Words,1,went
+8,Extension Words,2,will
+8,Extension Words,3,would
+8,Extension Words,4,could
+8,Extension Words,5,should
+8,Extension Words,6,must
+8,Extension Words,7,was
+8,Extension Words,8,were
+8,Extension Words,9,had
+8,Extension Words,10,been
+8,Extension Words,11,again
+8,Extension Words,12,down
+8,Extension Words,13,back
+8,Extension Words,14,away
+8,Extension Words,15,together
+8,Extension Words,16,around
+8,Extension Words,17,across
+8,Extension Words,18,over
+8,Extension Words,19,under
+8,Extension Words,20,behind
+8,Extension Words,21,inside
+8,Extension Words,22,outside
+8,Extension Words,23,looked
+8,Extension Words,24,called
+8,Extension Words,25,asked
+8,Extension Words,26,made
+8,Extension Words,27,liked
+8,Extension Words,28,wanted
+8,Extension Words,29,need
+8,Extension Words,30,enjoyed

@@ -116,7 +116,7 @@ function saveProgress() {
 }
 
 function getCurrentWord() {
-  return words.find(item => !progress.completed.includes(item.word) && !progress.skipped.includes(item.word)) || words[words.length - 1];
+  return words.find(item => !progress.completed.includes(item.id) && !progress.skipped.includes(item.id)) || words[words.length - 1];
 }
 
 function currentLevelWords(level) {
@@ -131,15 +131,73 @@ function shuffle(items) {
   return items;
 }
 
+function parseWordList(csv) {
+  const rows = csv.trim().split(/\r?\n/).map(line => {
+    const cells = [];
+    let cell = "";
+    let quoted = false;
+    for (let index = 0; index < line.length; index += 1) {
+      const character = line[index];
+      if (character === '"') {
+        if (quoted && line[index + 1] === '"') {
+          cell += '"';
+          index += 1;
+        } else {
+          quoted = !quoted;
+        }
+      } else if (character === "," && !quoted) {
+        cells.push(cell);
+        cell = "";
+      } else {
+        cell += character;
+      }
+    }
+    if (quoted) throw new Error("The word list contains an unterminated quoted field.");
+    cells.push(cell);
+    return cells;
+  });
+  const [header, ...entries] = rows;
+  const expectedHeader = ["set_number", "set_title", "word_order", "word"];
+  if (!header || header.length !== expectedHeader.length || header.some((cell, index) => cell !== expectedHeader[index])) {
+    throw new Error("The word list has an invalid CSV header.");
+  }
+
+  const sets = new Map();
+  for (const [setNumberText, title, wordOrderText, word] of entries) {
+    const setNumber = Number(setNumberText);
+    const wordOrder = Number(wordOrderText);
+    if (!Number.isInteger(setNumber) || setNumber < 1 || !title || !Number.isInteger(wordOrder) || wordOrder < 1 || !word) {
+      throw new Error("The word list contains an invalid entry.");
+    }
+    let set = sets.get(setNumber);
+    if (!set) {
+      set = { level: setNumber, title, words: [] };
+      sets.set(setNumber, set);
+    } else if (set.title !== title) {
+      throw new Error(`Set ${setNumber} has inconsistent titles.`);
+    }
+    const id = `set-${setNumber}-word-${wordOrder}`;
+    if (set.words.some(item => item.id === id)) {
+      throw new Error(`Set ${setNumber} contains a duplicate word order.`);
+    }
+    set.words.push({ id, word, order: wordOrder });
+  }
+
+  if (!sets.size) throw new Error("The word list is empty.");
+  return [...sets.values()]
+    .sort((first, second) => first.level - second.level)
+    .map(set => ({ ...set, words: set.words.sort((first, second) => first.order - second.order) }));
+}
+
 function render() {
   if (!words.length) return;
   const current = getCurrentWord();
   const levelWords = currentLevelWords(current.level);
-  const completedInLevel = levelWords.filter(item => progress.completed.includes(item.word) || progress.skipped.includes(item.word)).length;
+  const completedInLevel = levelWords.filter(item => progress.completed.includes(item.id) || progress.skipped.includes(item.id)).length;
   const levelProgress = Math.round((completedInLevel / levelWords.length) * 100);
   const allComplete = progress.completed.length + progress.skipped.length >= words.length;
 
-  elements.level.textContent = `Level ${current.level}`;
+  elements.level.textContent = `Set ${current.level}`;
   elements.progress.style.width = `${levelProgress}%`;
   elements.progressTrack.setAttribute("aria-valuenow", String(levelProgress));
   elements.progressCaption.textContent = allComplete
@@ -205,7 +263,7 @@ function checkAnswer(answer) {
   const current = getCurrentWord();
   if (matchesWord(answer, current.word)) {
     celebrate();
-    progress.completed.push(current.word);
+    progress.completed.push(current.id);
     progress.streak += 1;
     saveProgress();
     const message = praiseMessages[Math.floor(Math.random() * praiseMessages.length)];
@@ -247,7 +305,7 @@ function scheduleNextWord(delay = 1700) {
 
 function skipCurrentWord(heardAnswer = "") {
   const current = getCurrentWord();
-  if (!progress.skipped.includes(current.word)) progress.skipped.push(current.word);
+  if (!progress.skipped.includes(current.id)) progress.skipped.push(current.id);
   progress.streak = 0;
   saveProgress();
   const heard = heardAnswer ? `I heard “${heardAnswer}”. ` : "I heard no words. ";
@@ -530,16 +588,17 @@ async function startApp() {
       elements.openDirectly.href = window.location.href;
       elements.openDirectly.hidden = false;
     }
-    const response = await fetch("./words.json");
+    const response = await fetch("./word_lists.csv");
     if (!response.ok) throw new Error(`Could not load words (${response.status}).`);
-    levels = await response.json();
-    if (!Array.isArray(levels) || !levels.length) throw new Error("The word list is empty.");
-    words = levels
-      .filter(level => level.level >= 2)
-      .flatMap(level => shuffle([...level.words]).map(word => ({ word, level: level.level, title: level.title })));
+    levels = parseWordList(await response.text());
+    words = levels.flatMap(level => shuffle([...level.words]).map(item => ({ ...item, level: level.level, title: level.title })));
     if (!words.length) throw new Error("The word list does not contain any words.");
-    progress.completed = progress.completed.filter(word => words.some(item => item.word === word));
-    progress.skipped = progress.skipped.filter(word => words.some(item => item.word === word) && !progress.completed.includes(word));
+    const migrateProgress = saved => [...new Set(saved.flatMap(value => {
+      if (words.some(item => item.id === value)) return [value];
+      return words.filter(item => item.word === value).map(item => item.id);
+    }))];
+    progress.completed = migrateProgress(progress.completed);
+    progress.skipped = migrateProgress(progress.skipped).filter(id => !progress.completed.includes(id));
   } catch (error) {
     console.error("Could not start Word Garden.", error);
     setMicrophoneStatus("Oops! I couldn’t load the word garden. Please refresh the page.");
