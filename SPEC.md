@@ -2,9 +2,8 @@
 
 ## Purpose
 
-The app helps a user practise words from a selected word set. The user says
-each displayed word aloud and records their own result; the app does not need
-to listen to or recognise speech.
+The app helps learners practise words from selected word sets. Learners
+self-report whether they know each displayed word.
 
 ## Word sets
 
@@ -16,6 +15,15 @@ to listen to or recognise speech.
   with its set number.
 - The app must let the user return to the set chooser and choose a different
   set at any time.
+- After choosing a set, the user must be able to practise the whole set or
+  only words previously marked **Practice more** that have not yet been
+  marked **Correct**.
+- Before practising, the user must be able to turn **Include pictures of
+  words** on or off. The preference must be saved locally.
+- When pictures are enabled, the app must show a relevant picture for a word
+  when a suitable illustration is available. Words without a suitable
+  illustration do not need a picture. Illustrations must not require loading
+  images from an external service.
 
 ## User and saved progress
 
@@ -33,23 +41,25 @@ to listen to or recognise speech.
 
 - When a user starts a set, the app must choose a word at random from that
   set's practice pool and display it clearly.
-- The practice pool contains words whose `correctCount` is less than `10`.
+- A whole-set practice round starts with every word in the selected set.
+- A **Practice more** round contains words previously marked **Practice
+  more** whose `correctCount` is still `0`.
 - The app must provide two buttons below the displayed word:
   - **Correct**: add `1` to that word's `correctCount`.
   - **Practice more**: add `1` to that word's `practiceMoreCount`.
 - Neither button may change the other count.
 - After either response, the app must save the updated counts and display
-  another random word from the practice pool, if any remain.
-- Once a word's `correctCount` reaches `10`, remove it from that user's
-  practice pool. Keep its counts so the user's progress remains visible and
-  persistent.
-- A `practiceMoreCount` does not prevent a word from being practised and does
-  not reduce its `correctCount`.
+  another random word from the current practice round, if any remain.
+- Once a word is marked **Correct** once, remove it from the current practice
+  round. It does not need to be answered correctly ten times.
+- A word marked **Practice more** remains in the current round until it is
+  marked **Correct**. Its `practiceMoreCount` does not reduce its
+  `correctCount`.
 
 ## Set completion and retry
 
 - A set is mastered when every word in it has a `correctCount` of at least
-  `10`.
+  `1`.
 - When a set is mastered, the app must display: **You have mastered this
   set.**
 - The app must offer the user the option to practise the mastered set again.
@@ -59,7 +69,7 @@ to listen to or recognise speech.
 
 ## Self-report and privacy
 
-- The app must not use voice input, speech recognition, or speech transcription.
-  The user self-reports whether they said the word correctly.
+- The app must not use voice input, speech recognition, or speech
+  transcription. The user self-reports whether they know the word.
 - The app must not send the user's name or practice counts to a server; they
   are stored locally in the browser.

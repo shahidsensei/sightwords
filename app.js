@@ -1,5 +1,45 @@
 const STORAGE_KEY = "word-garden-practice-v1";
-const CORRECT_TO_MASTER = 10;
+const pictureByWord = {
+  I: "👤", dad: "👨", mum: "👩", mummy: "👩", daddy: "👨", brother: "👦",
+  sister: "👧", teacher: "🧑‍🏫", friend: "🧑‍🤝‍🧑", boy: "👦", girl: "👧",
+  baby: "👶", man: "👨", woman: "👩", home: "🏠", house: "🏠", school: "🏫",
+  park: "🏞️", shop: "🏪", garden: "🌷", class: "🏫", bus: "🚌", car: "🚗",
+  bike: "🚲", train: "🚆", bed: "🛏️", bag: "🎒", toy: "🧸", table: "🪑",
+  chair: "🪑", door: "🚪", window: "🪟", floor: "🪵", food: "🍽️", water: "💧",
+  hand: "✋", eye: "👁️", face: "🙂", run: "🏃", walk: "🚶", jump: "🤸",
+  hop: "🐇", skip: "🦘", sit: "🪑", stand: "🧍", eat: "🍽️", drink: "🥤",
+  sleep: "😴", read: "📖", write: "✍️", draw: "🎨", sing: "🎤", clap: "👏",
+  help: "🆘", make: "🛠️", play: "🎮", say: "💬", cry: "😢", smile: "😊",
+  laugh: "😄", look: "👀", see: "👀", come: "👋", go: "➡️", put: "📥",
+  take: "🤲", find: "🔎", give: "🎁", open: "📂", close: "📁", cut: "✂️",
+  wash: "🧼", clean: "🧹", build: "🧱", happy: "😊", sad: "😢", angry: "😠",
+  afraid: "😨", brave: "🦁", tired: "🥱", sleepy: "😴", hungry: "🤤",
+  thirsty: "🥤", hot: "🥵", cold: "🥶", wet: "💧", dry: "☀️", dirty: "🟤",
+  nice: "🌷", funny: "😂", tall: "🦒", short: "📏", fat: "🐘", thin: "🪶",
+  good: "👍", bad: "👎", fast: "⚡", slow: "🐢", big: "🐘", small: "🐭",
+  loud: "📢", quiet: "🤫", beautiful: "🌸", kind: "💛", mean: "😠",
+  sweet: "🍬", hard: "🪨", soft: "🧸", what: "❓", where: "📍", who: "👤",
+  when: "🕒", why: "❔", how: "💭", after: "➡️", before: "⬅️", because: "💡",
+  too: "➕", very: "✨", now: "⏰", out: "🚪", into: "📥", under: "⬇️",
+  over: "⬆️", near: "📍", far: "🗺️", some: "🧺", any: "🎲", many: "👥",
+  much: "📦", more: "➕", every: "🌍", each: "👤", one: "1️⃣", two: "2️⃣",
+  three: "3️⃣", four: "4️⃣", five: "5️⃣", six: "6️⃣", seven: "7️⃣",
+  eight: "8️⃣", nine: "9️⃣", ten: "🔟", red: "🔴", blue: "🔵", green: "🟢",
+  yellow: "🟡", black: "⚫", white: "⚪", pink: "🩷", orange: "🟠",
+  purple: "🟣", brown: "🟤", day: "🌞", night: "🌙", morning: "🌅",
+  afternoon: "☀️", evening: "🌆", today: "📅", tomorrow: "➡️",
+  yesterday: "⬅️", soon: "⏳", later: "🕒", again: "🔁", always: "♾️",
+  never: "🚫", book: "📚", pen: "🖊️", pencil: "✏️", paper: "📄",
+  crayon: "🖍️", ruler: "📏", eraser: "🧽", desk: "🪑", board: "🟩",
+  playground: "🛝", ball: "⚽", game: "🎲", story: "📖", song: "🎵",
+  dance: "💃", art: "🎨", music: "🎶", PE: "🏃", computer: "💻",
+  classroom: "🏫", library: "📚", canteen: "🍽️", toilet: "🚽", went: "🚶",
+  will: "➡️", would: "💭", could: "💡", should: "☝️", must: "❗",
+  were: "👥", had: "🤲", been: "✅", down: "⬇️", back: "↩️", away: "👋",
+  together: "🧑‍🤝‍🧑", around: "🔄", across: "↔️", behind: "👀",
+  inside: "🏠", outside: "🌳", looked: "👀", called: "📞", asked: "❓",
+  made: "🛠️", liked: "💛", wanted: "⭐", need: "🆘", enjoyed: "😊"
+};
 
 const elements = {
   notice: document.querySelector("#notice"),
@@ -9,6 +49,7 @@ const elements = {
   readerHeading: document.querySelector("#reader-heading"),
   readerIntro: document.querySelector("#reader-intro"),
   readerList: document.querySelector("#reader-list"),
+  includePictures: document.querySelector("#include-pictures"),
   readerForm: document.querySelector("#reader-form"),
   readerFormHeading: document.querySelector("#reader-form-heading"),
   readerName: document.querySelector("#reader-name"),
@@ -19,6 +60,12 @@ const elements = {
   readerGreeting: document.querySelector("#reader-greeting"),
   editReader: document.querySelector("#edit-reader"),
   setList: document.querySelector("#set-list"),
+  modePicker: document.querySelector("#mode-picker"),
+  modeSetNumber: document.querySelector("#mode-set-number"),
+  modeHeading: document.querySelector("#mode-heading"),
+  wholeSetButton: document.querySelector("#whole-set-button"),
+  practiceMoreSetButton: document.querySelector("#practice-more-set-button"),
+  practiceMoreHelp: document.querySelector("#practice-more-help"),
   practiceScreen: document.querySelector("#practice-screen"),
   changeReader: document.querySelector("#change-reader"),
   editReaderPractice: document.querySelector("#edit-reader-practice"),
@@ -29,6 +76,7 @@ const elements = {
   progressFill: document.querySelector("#progress-fill"),
   setProgress: document.querySelector("#set-progress"),
   wordCard: document.querySelector("#word-card"),
+  wordPicture: document.querySelector("#word-picture"),
   word: document.querySelector("#word-display"),
   correctCount: document.querySelector("#correct-count"),
   practiceMoreCount: document.querySelector("#practice-more-count"),
@@ -39,6 +87,8 @@ const elements = {
   masteredMessage: document.querySelector("#mastered-message"),
   retrySet: document.querySelector("#retry-set"),
   masteredChooseSet: document.querySelector("#mastered-choose-set"),
+  roundCompletePanel: document.querySelector("#round-complete-panel"),
+  roundCompleteChooseSet: document.querySelector("#round-complete-choose-set"),
   wordProgressList: document.querySelector("#word-progress-list")
 };
 
@@ -46,6 +96,8 @@ let sets = [];
 let state = loadState();
 let activeSetId = null;
 let currentWordId = null;
+let activeMode = "whole";
+let sessionWordIds = [];
 let editingReaderId = null;
 
 function isObject(value) {
@@ -85,10 +137,15 @@ function loadState() {
     const activeReaderId = readers.some(reader => reader.id === saved.activeReaderId)
       ? saved.activeReaderId
       : null;
-    return { readers, activeReaderId, progress };
+    return {
+      readers,
+      activeReaderId,
+      includePictures: typeof saved.includePictures === "boolean" ? saved.includePictures : true,
+      progress
+    };
   } catch (error) {
     console.warn("Could not load saved word practice data.", error);
-    return { readers: [], activeReaderId: null, progress: {} };
+    return { readers: [], activeReaderId: null, includePictures: true, progress: {} };
   }
 }
 
@@ -129,6 +186,7 @@ function renderReaderScreen() {
   const isEditing = editingReaderId !== null;
   const readerBeingEdited = state.readers.find(reader => reader.id === editingReaderId);
   elements.readerHeading.textContent = isEditing ? "Edit learner name" : "Who’s practising today?";
+  elements.includePictures.checked = state.includePictures;
   elements.readerIntro.textContent = isEditing
     ? "Changing the name keeps this learner’s saved progress."
     : state.readers.length
@@ -162,6 +220,7 @@ function renderSetChooser() {
     return;
   }
   showScreen("sets");
+  elements.modePicker.hidden = true;
   elements.readerGreeting.textContent = `${reader.name}!`;
   elements.setList.replaceChildren();
   for (const set of sets) {
@@ -180,7 +239,7 @@ function renderSetChooser() {
     const summary = getSetSummary(reader.id, set);
     detail.textContent = `${summary.mastered} of ${set.words.length} words mastered`;
     button.append(setNumber, title, detail);
-    button.addEventListener("click", () => startSet(set.id));
+    button.addEventListener("click", () => chooseSet(set.id));
     elements.setList.append(button);
   }
 }
@@ -195,13 +254,17 @@ function getWordCounts(readerId, setId, wordId) {
 function getSetSummary(readerId, set) {
   const counts = set.words.map(word => getWordCounts(readerId, set.id, word.id));
   return {
-    mastered: counts.filter(item => item.correctCount >= CORRECT_TO_MASTER).length,
+    mastered: counts.filter(item => item.correctCount >= 1).length,
     words: counts.length
   };
 }
 
-function getPracticePool(readerId, set) {
-  return set.words.filter(word => getWordCounts(readerId, set.id, word.id).correctCount < CORRECT_TO_MASTER);
+function getPracticeCandidates(readerId, set, mode) {
+  if (mode === "whole") return set.words;
+  return set.words.filter(word => {
+    const counts = getWordCounts(readerId, set.id, word.id);
+    return counts.practiceMoreCount > 0 && counts.correctCount === 0;
+  });
 }
 
 function chooseRandomWord(pool, previousWordId = null) {
@@ -211,12 +274,29 @@ function chooseRandomWord(pool, previousWordId = null) {
   return choices[Math.floor(Math.random() * choices.length)];
 }
 
-function startSet(setId) {
+function chooseSet(setId) {
   const set = sets.find(item => item.id === Number(setId));
   const reader = activeReader();
   if (!set || !reader) return;
   activeSetId = set.id;
-  currentWordId = chooseRandomWord(getPracticePool(reader.id, set))?.id || null;
+  elements.modeSetNumber.textContent = `SET ${set.id}`;
+  elements.modeHeading.textContent = set.title;
+  const practiceMoreCount = getPracticeCandidates(reader.id, set, "practice-more").length;
+  elements.practiceMoreSetButton.disabled = practiceMoreCount === 0;
+  elements.practiceMoreHelp.textContent = practiceMoreCount
+    ? `${practiceMoreCount} word${practiceMoreCount === 1 ? "" : "s"} marked Practice more and not yet marked Correct.`
+    : "No words are waiting for more practice.";
+  elements.modePicker.hidden = false;
+  elements.modePicker.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+}
+
+function startSet(mode) {
+  const set = sets.find(item => item.id === activeSetId);
+  const reader = activeReader();
+  if (!set || !reader || !["whole", "practice-more"].includes(mode)) return;
+  activeMode = mode;
+  sessionWordIds = getPracticeCandidates(reader.id, set, mode).map(word => word.id);
+  currentWordId = chooseRandomWord(set.words.filter(word => sessionWordIds.includes(word.id)))?.id || null;
   setNotice("");
   renderPractice();
 }
@@ -229,7 +309,7 @@ function renderWordProgress(readerId, set) {
     const label = document.createElement("span");
     label.textContent = word.word;
     const value = document.createElement("span");
-    value.textContent = `Correct ${counts.correctCount}/10 · Practice more ${counts.practiceMoreCount}`;
+    value.textContent = `Correct ${counts.correctCount} · Practice more ${counts.practiceMoreCount}`;
     item.append(label, value);
     elements.wordProgressList.append(item);
   }
@@ -253,13 +333,19 @@ function renderPractice() {
   elements.setProgress.textContent = `${summary.mastered} of ${summary.words} words mastered`;
   renderWordProgress(reader.id, set);
 
-  const pool = getPracticePool(reader.id, set);
-  const mastered = pool.length === 0;
+  const mastered = summary.mastered === summary.words;
+  const pool = set.words.filter(word => sessionWordIds.includes(word.id));
+  const roundComplete = pool.length === 0 && !mastered;
   elements.wordCard.hidden = mastered;
   elements.answerArea.hidden = mastered;
   elements.masteredPanel.hidden = !mastered;
+  elements.roundCompletePanel.hidden = !roundComplete;
   if (mastered) {
     elements.masteredMessage.textContent = "You have mastered this set.";
+    currentWordId = null;
+    return;
+  }
+  if (roundComplete) {
     currentWordId = null;
     return;
   }
@@ -273,6 +359,9 @@ function renderPractice() {
   elements.word.textContent = word.word;
   elements.correctCount.textContent = String(counts.correctCount);
   elements.practiceMoreCount.textContent = String(counts.practiceMoreCount);
+  const picture = state.includePictures ? pictureByWord[word.word] : null;
+  elements.wordPicture.textContent = picture || "";
+  elements.wordPicture.hidden = !picture;
 }
 
 function parseCsvRow(line) {
@@ -412,12 +501,13 @@ function recordResponse(response) {
   };
   if (response === "correct") {
     counts.correctCount += 1;
+    sessionWordIds = sessionWordIds.filter(id => id !== word.id);
   } else {
     counts.practiceMoreCount += 1;
   }
   const saved = saveState();
 
-  const pool = getPracticePool(reader.id, set);
+  const pool = set.words.filter(item => sessionWordIds.includes(item.id));
   currentWordId = pool.length ? chooseRandomWord(pool, word.id).id : null;
   renderPractice();
   if (saved) {
@@ -427,18 +517,26 @@ function recordResponse(response) {
 
 function retrySet() {
   const reader = activeReader();
-  if (!reader || activeSetId === null) return;
+  const set = setForActive();
+  if (!reader || !set) return;
   if (state.progress[reader.id]) {
     delete state.progress[reader.id][String(activeSetId)];
   }
   const saved = saveState();
-  currentWordId = null;
+  activeMode = "whole";
+  sessionWordIds = set.words.map(word => word.id);
+  currentWordId = chooseRandomWord(set.words)?.id || null;
   if (saved) setNotice("");
   renderPractice();
 }
 
+function setForActive() {
+  return sets.find(item => item.id === activeSetId);
+}
+
 function goToSetChooser() {
   currentWordId = null;
+  sessionWordIds = [];
   setNotice("");
   renderSetChooser();
 }
@@ -451,16 +549,23 @@ elements.cancelEdit.addEventListener("click", () => {
 });
 elements.editReader.addEventListener("click", editActiveReader);
 elements.editReaderPractice.addEventListener("click", editActiveReader);
+elements.includePictures.addEventListener("change", () => {
+  state.includePictures = elements.includePictures.checked;
+  saveState();
+});
 elements.changeReader.addEventListener("click", () => {
   editingReaderId = null;
   setNotice("");
   renderReaderScreen();
 });
 elements.backToSets.addEventListener("click", goToSetChooser);
+elements.wholeSetButton.addEventListener("click", () => startSet("whole"));
+elements.practiceMoreSetButton.addEventListener("click", () => startSet("practice-more"));
 elements.correctButton.addEventListener("click", () => recordResponse("correct"));
 elements.practiceMoreButton.addEventListener("click", () => recordResponse("practice-more"));
 elements.retrySet.addEventListener("click", retrySet);
 elements.masteredChooseSet.addEventListener("click", goToSetChooser);
+elements.roundCompleteChooseSet.addEventListener("click", goToSetChooser);
 
 async function startApp() {
   try {

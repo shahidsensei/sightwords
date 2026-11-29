@@ -107,6 +107,21 @@ h2 { font-size: 21px; line-height: 1.25; }
 .error-panel p { margin-bottom: 0; color: var(--muted); }
 
 .reader-list, .set-list { display: grid; gap: 11px; }
+.picture-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 1px solid #dfe9d9;
+  border-radius: 14px;
+  background: rgba(241, 248, 236, .8);
+  cursor: pointer;
+}
+.picture-option input { width: 19px; height: 19px; flex: none; margin: 2px 0 0; accent-color: var(--green); }
+.picture-option span { display: grid; gap: 3px; }
+.picture-option strong { color: #426d50; font-size: 14px; }
+.picture-option small { color: var(--muted); font-size: 12px; line-height: 1.4; }
 .reader-option, .set-option {
   width: 100%;
   display: flex;
@@ -184,6 +199,19 @@ h2 { font-size: 21px; line-height: 1.25; }
 }
 .text-button:hover { color: #246a49; text-decoration: underline; }
 .screen-actions { display: flex; justify-content: flex-end; margin: -14px 0 10px; }
+.mode-picker {
+  margin-top: 20px;
+  padding: 21px;
+  border: 1px solid #cfe5d3;
+  border-radius: 18px;
+  background: #f5faef;
+}
+.mode-picker .eyebrow { margin-bottom: 4px; }
+.mode-picker h2 { margin: 0 0 5px; }
+.mode-picker .intro { margin-bottom: 15px; }
+.mode-buttons { margin-top: 14px; }
+.mode-picker button:disabled { cursor: not-allowed; opacity: .55; }
+.mode-help { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
 
 .practice-screen { max-width: 680px; margin: 0 auto; }
 .practice-toolbar { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
@@ -220,6 +248,15 @@ h2 { font-size: 21px; line-height: 1.25; }
   text-align: center;
 }
 .word-label { margin: 0 0 5px; color: #98a19e; font-size: 10px; font-weight: 900; letter-spacing: 2px; }
+.word-picture {
+  min-height: 64px;
+  display: grid;
+  place-items: center;
+  margin: 3px 0 0;
+  font-size: 52px;
+  line-height: 1;
+}
+.word-picture[hidden] { display: none; }
 .word-display {
   margin: 0;
   color: #31465a;
@@ -249,6 +286,16 @@ h2 { font-size: 21px; line-height: 1.25; }
 .mastered-panel h2 { margin: 0 0 8px; color: #286d4b; }
 .mastered-panel p { color: #63736b; }
 .mastered-panel .button-row { justify-content: center; }
+.round-complete-panel {
+  margin: 20px 0;
+  padding: 24px;
+  border: 1px solid #e8dfc7;
+  border-radius: 20px;
+  background: #fffaf0;
+  text-align: center;
+}
+.round-complete-panel h2 { margin: 0 0 8px; }
+.round-complete-panel p { color: #63736b; }
 
 .word-progress { margin: 18px 0; border-top: 1px solid var(--line); }
 .word-progress summary { padding: 14px 0 8px; color: #587763; font-size: 13px; font-weight: 900; cursor: pointer; }
@@ -267,6 +314,9 @@ footer { margin-top: auto; padding: 18px 0; color: #a0a69e; font-size: 11px; fon
   .practice-toolbar .text-button { font-size: 12px; }
   .word-card { min-height: clamp(235px, 38vh, 300px); border-radius: 23px; }
   .reader-form { padding: 16px; }
+  .mode-picker { padding: 16px; }
+  .mode-buttons { flex-direction: column; }
+  .mode-buttons button { width: 100%; }
   .response-buttons { flex-direction: column; }
   .response-buttons button { width: 100%; }
   .word-progress li { flex-direction: column; gap: 2px; }

@@ -32,6 +32,13 @@
           <p class="intro" id="reader-intro">Choose a learner or add a new name to begin.</p>
         </div>
 
+        <label class="picture-option" for="include-pictures">
+          <input id="include-pictures" type="checkbox" checked>
+          <span>
+            <strong>Include pictures of words</strong>
+            <small>Show a matching illustration when one is available.</small>
+          </span>
+        </label>
         <div class="reader-list" id="reader-list" aria-label="Saved learners"></div>
         <form class="reader-form" id="reader-form">
           <h2 id="reader-form-heading">Add a learner</h2>
@@ -55,6 +62,16 @@
           <button class="text-button" id="edit-reader" type="button">Edit learner name</button>
         </div>
         <div class="set-list" id="set-list" aria-label="Available word sets"></div>
+        <section class="mode-picker" id="mode-picker" aria-labelledby="mode-heading" hidden>
+          <p class="eyebrow" id="mode-set-number">SET 1</p>
+          <h2 id="mode-heading"></h2>
+          <p class="intro">Choose which words to practise.</p>
+          <div class="button-row mode-buttons">
+            <button class="primary-button" id="whole-set-button" type="button">Practise the whole set</button>
+            <button class="secondary-button" id="practice-more-set-button" type="button">Practise the Practice more set</button>
+          </div>
+          <p class="mode-help" id="practice-more-help"></p>
+        </section>
       </section>
 
       <section class="screen practice-screen" id="practice-screen" aria-labelledby="practice-heading" hidden>
@@ -74,6 +91,7 @@
 
         <article class="word-card" id="word-card" aria-live="polite">
           <p class="word-label">PRACTISE THIS WORD</p>
+          <span class="word-picture" id="word-picture" aria-hidden="true" hidden></span>
           <p class="word-display" id="word-display"></p>
           <div class="word-counts" aria-label="Current word progress">
             <p>Correct: <strong id="correct-count">0</strong> / 10</p>
@@ -96,6 +114,11 @@
             <button class="primary-button" id="retry-set" type="button">Practise this set again</button>
             <button class="secondary-button" id="mastered-choose-set" type="button">Choose another set</button>
           </div>
+        </section>
+        <section class="round-complete-panel" id="round-complete-panel" aria-live="polite" hidden>
+          <h2>This practice list is complete!</h2>
+          <p>You can choose another practice list or return to the set chooser.</p>
+          <button class="secondary-button" id="round-complete-choose-set" type="button">Choose another set</button>
         </section>
 
         <details class="word-progress">

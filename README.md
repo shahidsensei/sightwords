@@ -8,17 +8,23 @@ a set, practises its words, and tracks personal progress.
 - Choose any available set, shown by its set number and title.
 - Enter a name before practising. The name is saved on this device and can be
   edited later.
-- Words are selected at random from the chosen set while their correct count
-  is below 10.
+- Before practising, choose whether to include word pictures.
+- For each set, choose either the whole set or just words previously marked
+  **Practice more** that have not yet been marked **Correct**.
 - After each word, choose **Correct** or **Practice more**. Correct answers
   increase that word's correct count; practice-more answers increase its
   practice-more count without changing its correct count.
-- Progress is saved separately for each learner and set. Once every word in a
-  set has been answered correctly 10 times, the set is mastered. The learner
-  can restart that set without changing other saved progress.
+- A word leaves the current practice round after one **Correct** response.
+  **Practice more** keeps it in that round.
+- Progress is saved separately for each learner and set. A set is mastered
+  once every word has been marked **Correct**. The learner can retry a
+  mastered set without changing other saved progress.
 
-The learner self-reports each result. Names and practice counts remain in
-local browser storage and are not sent to a server.
+The learner self-reports each result. Relevant emoji-style illustrations are
+shown when pictures are enabled and available; words without a suitable
+illustration have no picture. Pictures are built into the app. Names,
+preferences, and practice counts remain in local browser storage and are not
+sent to a server.
 
 ## Run locally
 
